@@ -39,3 +39,11 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Backend (Firebase)
+
+- `functions/` contains the Cloud Functions (TypeScript, Functions v2, Node 22). See `functions/README.md` for the runbook: schedules, topics, collections, and setup (Blaze plan, `GEMINI_API_KEY` secret, seed function).
+- Verify backend changes with `cd functions && npm run build && npm test` (vitest).
+- `@react-native-firebase/*` v27 uses the **modular API only** — `getMessaging()`, `requestPermission(messaging)`, `onSnapshot(query, cb)`, etc. There is no default-export namespaced API.
+- Firebase is required; app hooks read Firestore without mock fallbacks or an enable flag. Native Firebase configuration and a rebuilt development client are required. `google-services.json` / `GoogleService-Info.plist` come from the user's Firebase project — never fabricate them.
+- FCM topics: `nba_{teamId}` for trigger alerts, `remind_nba_{teamId}` for Pro morning reminders. Sync happens in `src/lib/notifications.ts` + `src/app/_layout.tsx`.

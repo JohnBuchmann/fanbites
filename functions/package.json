@@ -1,0 +1,33 @@
+{
+  "name": "fanbites-functions",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Firebase Cloud Functions for FanBites — ESPN trigger checks, FCM pushes, promo scraper",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "catalog:publish": "npm run build && node lib/admin/publish-catalog.js",
+    "test:trigger": "npm run build && node lib/admin/create-test-trigger.js",
+    "build:watch": "tsc --watch",
+    "serve": "npm run build && firebase emulators:start --only functions,firestore",
+    "shell": "npm run build && firebase functions:shell",
+    "test": "vitest run",
+    "deploy": "firebase deploy --only functions,firestore"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.3.0",
+    "expo": "~58.1.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.5.0",
+    "vitest": "^3.0.0"
+  }
+}

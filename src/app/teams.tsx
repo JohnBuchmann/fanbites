@@ -1,0 +1,53 @@
+import { router } from "expo-router";
+import { Pressable, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { DisclaimerBanner } from "@/components/disclaimer-banner";
+import { TeamPicker } from "@/components/team-picker";
+import { FREE_TEAM_LIMIT, useAppStore } from "@/store/app-store";
+
+export default function TeamsScreen() {
+  const isPro = useAppStore((s) => s.isPro);
+
+  const handleClose = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/");
+    }
+  };
+
+  return (
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
+      <View className="gap-4 px-4 pb-3 pt-2">
+        <View className="flex-row items-start justify-between">
+          <View className="gap-1">
+            <Text className="text-2xl font-bold text-white">Choose teams</Text>
+            <Text className="text-sm text-muted">
+              {isPro
+                ? "Track unlimited teams with Pro."
+                : `Free tier: ${FREE_TEAM_LIMIT} team — go Pro for unlimited.`}
+            </Text>
+          </View>
+          <Pressable onPress={handleClose} hitSlop={12}>
+            <Text className="text-base font-semibold text-muted">Close</Text>
+          </Pressable>
+        </View>
+        <DisclaimerBanner />
+      </View>
+
+      <TeamPicker />
+
+      <View className="border-t border-border px-4 pb-2 pt-3">
+        <Pressable
+          onPress={handleClose}
+          className="items-center rounded-xl bg-primary py-3.5"
+        >
+          <Text className="text-base font-bold text-primary-foreground">
+            Done
+          </Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
+  );
+}
