@@ -52,6 +52,8 @@ export type RewardImageKey =
   | "fries"
   | "pizza"
   | "hotdog"
+  | "cheese-curds"
+  | "sub"
   | "generic";
 
 export interface MarketRegion {

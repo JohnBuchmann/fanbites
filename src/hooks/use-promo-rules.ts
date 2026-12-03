@@ -39,3 +39,20 @@ export function usePromoRules(): PromoMaps {
     };
   }, [rules]);
 }
+
+export function usePromoRuleById(id: string | undefined): PromoRule | undefined {
+  const [result, setResult] = useState<{ id: string; rule?: PromoRule }>();
+
+  useEffect(() => {
+    const fs = getFirestoreModule();
+    if (!id) return;
+    return fs.onSnapshot(fs.doc(fs.getFirestore(), 'promoRules', id), (snap) => {
+      setResult({
+        id,
+        rule: snap.exists() ? ({ id: snap.id, ...snap.data() } as PromoRule) : undefined,
+      });
+    });
+  }, [id]);
+
+  return result && result.id === id ? result.rule : undefined;
+}

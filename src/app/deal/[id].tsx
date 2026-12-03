@@ -1,15 +1,14 @@
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from "expo-router";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Card } from '@/components/card';
-import { CountdownBadge } from '@/components/countdown-badge';
-import { RestaurantPill } from '@/components/restaurant-pill';
-import { RewardImage } from '@/components/reward-image';
-import { LeagueBadge } from '@/components/league-badge';
-import { useTriggeredPromoById } from '@/hooks/use-triggered-promos';
-import { usePromoRules } from '@/hooks/use-promo-rules';
-import { useTeams } from '@/hooks/use-teams';
+import { Card } from "@/components/card";
+import { CountdownBadge } from "@/components/countdown-badge";
+import { RestaurantPill } from "@/components/restaurant-pill";
+import { RewardImage } from "@/components/reward-image";
+import { usePromoRuleById } from "@/hooks/use-promo-rules";
+import { useTeamById } from "@/hooks/use-teams";
+import { useTriggeredPromoById } from "@/hooks/use-triggered-promos";
 
 export default function DealDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -18,19 +17,17 @@ export default function DealDetailScreen() {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace('/');
+      router.replace("/");
     }
   };
   const trigger = useTriggeredPromoById(id);
-  const teams = useTeams();
-  const { rulesById } = usePromoRules();
-  const rule = trigger ? rulesById.get(trigger.ruleId) : undefined;
-  const team = trigger ? teams.find((t) => t.id === trigger.teamId) : undefined;
+  const rule = usePromoRuleById(trigger?.ruleId);
+  const team = useTeamById(trigger?.teamId);
 
   if (!trigger || !rule || !team) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-background px-6">
-        <Text className="text-base text-muted">Deal not found.</Text>
+        <Text className="text-base text-muted">Reward not found.</Text>
         <Pressable onPress={handleClose} className="mt-4">
           <Text className="text-base font-semibold text-primary">Go back</Text>
         </Pressable>
@@ -39,7 +36,7 @@ export default function DealDetailScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
+    <SafeAreaView className=" bg-background" edges={["top", "bottom"]}>
       <ScrollView contentContainerClassName="gap-5 px-6 pb-6 pt-4">
         <View className="items-end">
           <Pressable onPress={handleClose} hitSlop={12}>
@@ -48,14 +45,7 @@ export default function DealDetailScreen() {
         </View>
 
         <View className="items-center gap-3">
-          <View>
-            <RewardImage imageKey={rule.rewardImage} size={88} />
-            <LeagueBadge
-              league={team.league}
-              size={30}
-              className="absolute -right-1 -top-1"
-            />
-          </View>
+          <RewardImage imageKey={rule.rewardImage} size={88} />
           <Text className="text-center text-2xl font-bold text-white">
             {rule.reward}
           </Text>
@@ -73,7 +63,7 @@ export default function DealDetailScreen() {
           <Text className="text-base text-white">{trigger.gameInfo}</Text>
           <Text className="text-sm text-muted">
             Trigger: {rule.triggerDescription}
-            {rule.venue === 'home' ? ' — home games only' : ''}
+            {rule.venue === "home" ? " — home games only" : ""}
           </Text>
         </Card>
 

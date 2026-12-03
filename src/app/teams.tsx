@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { Button } from "@/components/button";
 import { DisclaimerBanner } from "@/components/disclaimer-banner";
 import { TeamPicker } from "@/components/team-picker";
 import { FREE_TEAM_LIMIT, useAppStore } from "@/store/app-store";
@@ -39,14 +40,7 @@ export default function TeamsScreen() {
       <TeamPicker />
 
       <View className="border-t border-border px-4 pb-2 pt-3">
-        <Pressable
-          onPress={handleClose}
-          className="items-center rounded-xl bg-primary py-3.5"
-        >
-          <Text className="text-base font-bold text-primary-foreground">
-            Done
-          </Text>
-        </Pressable>
+        <Button title="Done" onPress={handleClose} />
       </View>
     </SafeAreaView>
   );

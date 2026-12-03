@@ -11,28 +11,28 @@ import { useTeams } from "@/hooks/use-teams";
 import { useTriggeredPromos } from "@/hooks/use-triggered-promos";
 import { useAppStore } from "@/store/app-store";
 
-export default function DealsScreen() {
+export default function RewardsScreen() {
   const selectedTeamIds = useAppStore((s) => s.selectedTeamIds);
   const teams = useTeams();
   const { rulesById, rulesByTeam } = usePromoRules();
-  const { active: activeDeals, history } = useTriggeredPromos(selectedTeamIds);
+  const { active: activeRewards, history } = useTriggeredPromos(selectedTeamIds);
   const teamById = new Map(teams.map((t) => [t.id, t]));
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
       <ScrollView contentContainerClassName="gap-5 px-4 pb-8 pt-2">
-        <Text className="text-2xl font-bold text-white">Deals</Text>
+        <Text className="text-2xl font-bold text-white">Rewards</Text>
 
         <View className="gap-3">
           <SectionHeader title="Claimable now" />
-          {activeDeals.length === 0 ? (
+          {activeRewards.length === 0 ? (
             <EmptyState
-              title="No active deals"
+              title="No active rewards"
               message="We'll notify you when your teams trigger a reward."
               image={require("@/assets/images/no-deals.png")}
             />
           ) : (
-            activeDeals.map((t) => (
+            activeRewards.map((t) => (
               <TriggeredPromoCard
                 key={t.id}
                 trigger={t}

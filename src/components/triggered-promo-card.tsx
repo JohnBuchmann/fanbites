@@ -1,9 +1,9 @@
 import { router } from "expo-router";
-import { Linking, Platform, Pressable, Text, View } from "react-native";
+import { Linking, Platform, Text, View } from "react-native";
 
+import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { CountdownBadge } from "@/components/countdown-badge";
-import { LeagueBadge } from "@/components/league-badge";
 import { RestaurantPill } from "@/components/restaurant-pill";
 import { RewardImage } from "@/components/reward-image";
 import { getRestaurantLink } from "@/lib/data/restaurants";
@@ -87,11 +87,6 @@ export function TriggeredPromoCard({
         </View>
         <View>
           <RewardImage imageKey={rule.rewardImage} />
-          <LeagueBadge
-            league={team.league}
-            size={28}
-            className="absolute -right-1 -top-1"
-          />
         </View>
       </View>
 
@@ -102,14 +97,12 @@ export function TriggeredPromoCard({
             <Text className="text-sm font-bold text-success">Claimed</Text>
           </View>
         ) : (
-          <Pressable
+          <Button
+            title={labels[claimMethod]}
+            variant="white"
+            size="sm"
             onPress={claim}
-            className="rounded-full bg-white px-5 py-2"
-          >
-            <Text className="text-sm font-bold text-black">
-              {labels[claimMethod]}
-            </Text>
-          </Pressable>
+          />
         )}
       </View>
     </Card>

@@ -257,6 +257,7 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     teamId: "nba_pacers",
     restaurant: "Penn Station",
     reward: "BOGO Free Sub",
+    rewardImage: "sub",
     triggerDescription: "Indiana Pacers win a game",
     triggerType: "win",
     triggerValue: 1,
@@ -281,6 +282,7 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     teamId: "nba_pacers",
     restaurant: "Culver's",
     reward: "Free Medium Cheese Curds",
+    rewardImage: "cheese-curds",
     triggerDescription:
       "Indiana Pacers outscore their opponent in the 3rd quarter of a home game",
     triggerType: "quarter_outscore",
@@ -609,6 +611,7 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     restaurant: "Mountain Mike's Pizza",
     reward:
       "Free 6-inch Mini 1-Topping Pizza (with 20oz bottled beverage purchase)",
+    rewardImage: "pizza",
     triggerDescription:
       "Opposing player misses 2 consecutive free throws during a home game",
     triggerType: "consecutive_missed_ft",

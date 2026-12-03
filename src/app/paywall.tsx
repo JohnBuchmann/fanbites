@@ -1,39 +1,39 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router } from "expo-router";
+import { useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Card } from '@/components/card';
-import { useAppStore } from '@/store/app-store';
+import { Button } from "@/components/button";
+import { Card } from "@/components/card";
+import { useAppStore } from "@/store/app-store";
 
 const BENEFITS = [
-  'Unlimited teams across all leagues',
+  "Unlimited teams across all leagues",
   'Morning "Expiring Soon" reminder alerts',
-  'Ad-free experience',
+  "Ad-free experience",
 ];
 
-type Plan = 'annual' | 'lifetime';
+type Plan = "annual" | "lifetime";
 
 export default function PaywallScreen() {
-  const [plan, setPlan] = useState<Plan>('annual');
+  const [plan, setPlan] = useState<Plan>("annual");
   const setPro = useAppStore((s) => s.setPro);
 
   const handleClose = () => {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace('/');
+      router.replace("/");
     }
   };
 
-  // TODO: replace with RevenueCat purchase flow when backend milestone lands.
   const handlePurchase = () => {
     setPro(true);
     handleClose();
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <ScrollView contentContainerClassName="gap-6 px-6 pb-6 pt-4">
         <View className="items-end">
           <Pressable onPress={handleClose} hitSlop={12}>
@@ -59,12 +59,11 @@ export default function PaywallScreen() {
 
         <View className="gap-3">
           <Card
-            onPress={() => setPlan('annual')}
+            onPress={() => setPlan("annual")}
             className={
-              plan === 'annual'
-                ? 'border-primary bg-primary/10'
-                : 'bg-card'
-            }>
+              plan === "annual" ? "border-primary bg-primary/10" : "bg-card"
+            }
+          >
             <View className="flex-row items-center justify-between">
               <Text className="text-base font-bold text-white">Annual</Text>
               <View className="rounded-full bg-primary px-2 py-0.5">
@@ -74,37 +73,35 @@ export default function PaywallScreen() {
               </View>
             </View>
             <Text className="mt-1 text-2xl font-bold text-white">
-              $2.99<Text className="text-sm font-normal text-muted">/year</Text>
+              $4.99<Text className="text-sm font-normal text-muted">/year</Text>
             </Text>
           </Card>
 
           <Card
-            onPress={() => setPlan('lifetime')}
+            onPress={() => setPlan("lifetime")}
             className={
-              plan === 'lifetime'
-                ? 'border-primary bg-primary/10'
-                : 'bg-card'
-            }>
+              plan === "lifetime" ? "border-primary bg-primary/10" : "bg-card"
+            }
+          >
             <Text className="text-base font-bold text-white">Lifetime</Text>
             <Text className="mt-1 text-2xl font-bold text-white">
-              $9.99<Text className="text-sm font-normal text-muted"> once</Text>
+              $14.99
+              <Text className="text-sm font-normal text-muted"> once</Text>
             </Text>
           </Card>
         </View>
 
-        <Pressable
+        <Button
+          title={plan === "annual" ? "Start free trial" : "Unlock lifetime"}
           onPress={handlePurchase}
-          className="items-center rounded-xl bg-primary py-4">
-          <Text className="text-base font-bold text-primary-foreground">
-            {plan === 'annual' ? 'Start free trial' : 'Unlock lifetime'}
-          </Text>
-        </Pressable>
+          size="lg"
+        />
 
         <View className="gap-2">
           <Text className="text-center text-xs text-muted">
-            {plan === 'annual'
-              ? 'Free for 7 days, then $2.99/year. Renews automatically until cancelled.'
-              : 'One-time purchase. Yours forever.'}
+            {plan === "annual"
+              ? "Free for 7 days, then $2.99/year. Renews automatically until cancelled."
+              : "One-time purchase. Yours forever."}
           </Text>
           <View className="flex-row justify-center gap-4">
             <Pressable onPress={handlePurchase}>

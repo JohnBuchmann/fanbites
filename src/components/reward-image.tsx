@@ -16,6 +16,8 @@ const REWARD_IMAGE_SOURCES: Partial<
   fries: require("@/assets/images/food/fries.png"),
   pizza: require("@/assets/images/food/pizza.png"),
   hotdog: require("@/assets/images/food/hotdog.png"),
+  "cheese-curds": require("@/assets/images/food/cheese-curds.png"),
+  sub: require("@/assets/images/food/sub.png"),
 };
 
 const REWARD_EMOJIS: Record<RewardImageKey, string> = {
@@ -30,6 +32,8 @@ const REWARD_EMOJIS: Record<RewardImageKey, string> = {
   fries: "🍟",
   pizza: "🍕",
   hotdog: "🌭",
+  "cheese-curds": "🧀",
+  sub: "🥪",
   generic: "🎁",
 };
 

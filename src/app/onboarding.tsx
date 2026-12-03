@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/button';
 import { DisclaimerBanner } from '@/components/disclaimer-banner';
 import { TeamPicker } from '@/components/team-picker';
 import { requestNotificationPermission } from '@/lib/notifications';
@@ -54,19 +55,11 @@ export default function OnboardingScreen() {
             ? `${selectedTeamIds.length} team${selectedTeamIds.length === 1 ? '' : 's'} selected`
             : `Free tier: ${FREE_TEAM_LIMIT} team — go Pro for unlimited`}
         </Text>
-        <Pressable
+        <Button
+          title="Continue"
           disabled={selectedTeamIds.length === 0}
           onPress={handleContinue}
-          className={`items-center rounded-xl py-3.5 ${
-            selectedTeamIds.length === 0 ? 'bg-border' : 'bg-primary'
-          }`}>
-          <Text
-            className={`text-base font-bold ${
-              selectedTeamIds.length === 0 ? 'text-muted' : 'text-primary-foreground'
-            }`}>
-            Continue
-          </Text>
-        </Pressable>
+        />
       </View>
     </SafeAreaView>
   );

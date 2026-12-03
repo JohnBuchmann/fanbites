@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 export const FREE_TEAM_LIMIT = 1;
-export const MAX_TEAM_LIMIT = 25;
+export const MAX_TEAM_LIMIT = 29;
 
 interface AppState {
   selectedTeamIds: string[];
