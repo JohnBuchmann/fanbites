@@ -61,6 +61,16 @@ export const NFL_TEAMS: Team[] = [{
         marketNote: "Denver metro area",
     },
     {
+        id: "nfl_bears",
+        name: "Bears",
+        city: "Chicago",
+        abbreviation: "CHI",
+        league: "nfl",
+        espnId: "3",
+        colors: { primary: "#0B162A", secondary: "#C83803" },
+        marketNote: "Chicagoland area",
+    },
+    {
         id: "nfl_lions",
         name: "Lions",
         city: "Detroit",
@@ -73,6 +83,7 @@ export const NFL_TEAMS: Team[] = [{
     {
         id: "nfl_packers",
         name: "Packers",
+        alternateName: "Pack",
         city: "Green Bay",
         abbreviation: "GB",
         league: "nfl",
@@ -103,6 +114,7 @@ export const NFL_TEAMS: Team[] = [{
     {
         id: "nfl_jaguars",
         name: "Jaguars",
+        alternateName: "Jags",
         city: "Jacksonville",
         abbreviation: "JAX",
         league: "nfl",
@@ -173,6 +185,7 @@ export const NFL_TEAMS: Team[] = [{
     {
         id: "nfl_buccaneers",
         name: "Buccaneers",
+        alternateName: "Bucs",
         city: "Tampa Bay",
         abbreviation: "TB",
         league: "nfl",
@@ -189,5 +202,16 @@ export const NFL_TEAMS: Team[] = [{
         espnId: "28",
         colors: { primary: "#5A1414", secondary: "#FFB612" },
         marketNote: "Washington DC metro area",
+    },
+    {
+        id: "nfl_49ers",
+        name: "49ers",
+        alternateName: "Niners",
+        city: "San Francisco",
+        abbreviation: "SF",
+        league: "nfl",
+        espnId: "25",
+        colors: { primary: "#AA0000", secondary: "#B3995D" },
+        marketNote: "SF Bay Area",
     },
 ];

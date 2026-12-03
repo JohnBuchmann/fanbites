@@ -1,9 +1,11 @@
 // Mirrors the app's src/lib/types.ts — keep in sync.
-export type LeagueId = 'nba' | 'nfl';
+export type LeagueId = "nba" | "nfl";
 
 export interface Team {
   id: string;
   name: string;
+  /** Common nickname/alternate name used for search, e.g. "Sixers". */
+  alternateName?: string;
   city: string;
   abbreviation: string;
   league: LeagueId;
@@ -13,47 +15,64 @@ export interface Team {
 }
 
 export type TriggerType =
-  | 'win'
-  | 'score_threshold'
-  | 'opponent_score_under'
-  | 'consecutive_missed_ft'
-  | 'three_pointers'
-  | 'scoring_run'
-  | 'quarter_made_ft'
-  | 'team_dunks'
+  | "win"
+  | "score_threshold"
+  | "opponent_score_under"
+  | "consecutive_missed_ft"
+  | "three_pointers"
+  | "scoring_run"
+  | "quarter_made_ft"
+  | "team_dunks"
+  | "quarter_outscore"
+  | "tip_off_win"
+  | "team_blocks"
+  | "quarter_missed_ft"
   // NFL
-  | 'team_touchdowns'
-  | 'team_passing_td'
-  | 'team_sacks'
-  | 'team_interceptions'
-  | 'team_made_fg'
-  | 'opponent_missed_fg'
-  | 'long_field_goal'
-  | 'third_quarter_score'
-  | 'first_drive_score'
-  | 'fourth_down_stop'
-  | 'red_zone_stop';
+  | "team_touchdowns"
+  | "team_passing_td"
+  | "team_sacks"
+  | "team_interceptions"
+  | "team_made_fg"
+  | "opponent_missed_fg"
+  | "long_field_goal"
+  | "third_quarter_score"
+  | "first_drive_score"
+  | "fourth_down_stop"
+  | "red_zone_stop";
 
 export type RewardImageKey =
-  | 'antojitos'
-  | 'breakfast-taco'
-  | 'burger'
-  | 'chicken-sandwich'
-  | 'coffee'
-  | 'frosty'
-  | 'nuggets'
-  | 'taco'
-  | 'generic';
+  | "antojitos"
+  | "breakfast-taco"
+  | "burger"
+  | "chicken-sandwich"
+  | "coffee"
+  | "frosty"
+  | "nuggets"
+  | "taco"
+  | "fries"
+  | "pizza"
+  | "hotdog"
+  | "generic";
+
+export interface MarketRegion {
+  /** ISO-style 2-letter US state or Canadian province codes, e.g. "WI", "PA", "ON". */
+  regions?: string[];
+}
 
 export interface ClaimRule {
   /** Claim window opens the day after the game (vs. same day). */
   nextDay: boolean;
-  /** Local cutoff time, e.g. 10:30 AM. Omitted = end of day. */
+  /** Local cutoff time in the market's timezone, e.g. 10:30 AM. Omitted = end of day. */
   hour?: number;
   minute?: number;
   /** Push deadline to Monday when the claim day lands on a Sunday. */
   skipSunday?: boolean;
+  /** Rolling window: deadline is N hours after the trigger. Overrides the other fields. */
+  hoursAfterWin?: number;
 }
+
+/** How the reward is redeemed. Omitted = 'app' (deep-link into the restaurant app). */
+export type ClaimMethod = "app" | "in-store" | "online" | "text";
 
 export interface PromoRule {
   id: string;
@@ -64,12 +83,17 @@ export interface PromoRule {
   triggerDescription: string;
   triggerType: TriggerType;
   triggerValue?: number;
-  venue: 'home' | 'away' | 'any';
+  venue: "home" | "away" | "any";
   claim: ClaimRule;
   claimDeadline: string;
+  /** Redemption channel; defaults to 'app'. */
+  claimMethod?: ClaimMethod;
+  /** Destination for the claim action: web URL or sms: link. */
+  claimUrl?: string;
   redemptionNote?: string;
   finePrint?: string;
-  status: 'active' | 'offseason';
+  market?: MarketRegion;
+  status: "active" | "offseason";
   seasonTypes: string[];
 }
 
@@ -85,9 +109,9 @@ export interface TriggeredPromo {
 export interface PromoSuggestion {
   id: string;
   teamId: string;
-  suggestedRule: Omit<PromoRule, 'id' | 'status'>;
-  changeType: 'new' | 'changed' | 'removed';
+  suggestedRule: Omit<PromoRule, "id" | "status">;
+  changeType: "new" | "changed" | "removed";
   sources: string[];
-  status: 'pending' | 'approved' | 'rejected';
+  status: "pending" | "approved" | "rejected";
   createdAt: string;
 }

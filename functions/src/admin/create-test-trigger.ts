@@ -1,7 +1,7 @@
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 
-import { computeClaimBy } from "../time";
+import { computeClaimBy, marketTimeZone } from "../time";
 import type { TriggeredPromo } from "../types";
 import { PROMO_RULE_CATALOG, TEAM_SEED } from "./seed-data/seed-data";
 
@@ -33,12 +33,17 @@ async function main(): Promise<void> {
 
   const triggeredAt = new Date();
   const triggeredPromo: TriggeredPromo = {
-    id: `test_${rule.id}`,
+    id: `test_${rule.id}_${Date.now()}`,
     ruleId: rule.id,
     teamId: team.id,
     gameInfo: `Test trigger — ${rule.triggerDescription}`,
     triggeredAt: triggeredAt.toISOString(),
-    claimBy: computeClaimBy(triggeredAt, rule.claim).toISOString(),
+    claimBy: computeClaimBy(
+      triggeredAt,
+      rule.claim,
+      undefined,
+      marketTimeZone(rule.market?.regions),
+    ).toISOString(),
   };
 
   const db = getFirestore(initializeApp({ projectId }));

@@ -6,7 +6,7 @@ import type { PromoRule } from "./types";
 
 export interface EvalResult {
   triggered: boolean;
-  gameInfo: string;
+  gameInfo: string; // e.g. "Lakers scored 10 points in a row vs. Warriors"
 }
 
 function getHomeAndAwayCompetitors(event: EspnEvent) {
@@ -121,7 +121,7 @@ export function getLargestScoringRun(
     return largest;
   }
   for (const play of summary.plays ?? []) {
-    const points = play.scoringPlay === true ? play.scoreValue ?? 0 : 0;
+    const points = play.scoringPlay === true ? (play.scoreValue ?? 0) : 0;
     if (points <= 0) continue;
     if (play.team?.id === espnTeamId) {
       current += points;
@@ -131,6 +131,62 @@ export function getLargestScoringRun(
     }
   }
   return largest;
+}
+
+/** Counts missed free throws by `espnTeamId` in the given period. */
+export function countQuarterMissedFreeThrows(
+  summary: EspnSummary,
+  espnTeamId: string,
+  quarter = 4,
+): number {
+  return (summary.plays ?? []).filter(
+    (play) =>
+      play.period?.number === quarter &&
+      play.team?.id === espnTeamId &&
+      play.scoringPlay === false &&
+      (play.type?.text ?? play.text ?? "").includes("Free Throw"),
+  ).length;
+}
+
+/** Points each team scored in the given period, as [team, opponent]. */
+function getQuarterPoints(
+  summary: EspnSummary,
+  espnTeamId: string,
+  opponentEspnId: string,
+  quarter: number,
+): [number, number] {
+  let ours = 0;
+  let theirs = 0;
+  for (const play of summary.plays ?? []) {
+    if (play.period?.number !== quarter || play.scoringPlay !== true) continue;
+    const points = play.scoreValue ?? 0;
+    if (play.team?.id === espnTeamId) ours += points;
+    else if (play.team?.id === opponentEspnId) theirs += points;
+  }
+  return [ours, theirs];
+}
+
+/** ESPN id of the team that won the opening tip (gained possession on the first jump ball). */
+function getTipOffWinner(summary: EspnSummary): string | undefined {
+  const tip = (summary.plays ?? []).find(
+    (play) =>
+      play.period?.number === 1 &&
+      (play.type?.text ?? play.text ?? "").toLowerCase().includes("jump ball"),
+  );
+  return tip?.team?.id;
+}
+
+/** Numeric boxscore stat (e.g. "blocks") for `espnTeamId`. */
+function getBoxscoreStat(
+  summary: EspnSummary,
+  espnTeamId: string,
+  statName: string,
+): number {
+  const stats =
+    summary.boxscore?.teams?.find((t) => t.team?.id === espnTeamId)
+      ?.statistics ?? [];
+  const stat = stats.find((s) => s.name?.toLowerCase() === statName);
+  return Number(stat?.displayValue ?? 0) || 0;
 }
 
 /** Counts dunk scoring plays by `espnTeamId`. */
@@ -165,9 +221,7 @@ function getNflPlays(summary: EspnSummary) {
 }
 
 function getNflScoringPlays(summary: EspnSummary, espnTeamId: string) {
-  return (summary.scoringPlays ?? []).filter(
-    (p) => p.team?.id === espnTeamId,
-  );
+  return (summary.scoringPlays ?? []).filter((p) => p.team?.id === espnTeamId);
 }
 
 function countNflScoringPlays(
@@ -267,6 +321,45 @@ export function evaluateRule(
         gameInfo: `${teamName} recorded ${dunks} dunks vs. ${oppName}`,
       };
     }
+    case "team_blocks": {
+      const blocks = summary
+        ? getBoxscoreStat(summary, espnTeamId, "blocks")
+        : 0;
+      const hit = blocks >= (rule.triggerValue ?? 0);
+      return {
+        triggered: hit,
+        gameInfo: `${teamName} recorded ${blocks} blocks vs. ${oppName}`,
+      };
+    }
+    case "tip_off_win": {
+      const winner = summary ? getTipOffWinner(summary) : undefined;
+      const hit = winner === espnTeamId;
+      return {
+        triggered: hit,
+        gameInfo: `${scoreLine} (${hit ? teamName : oppName} won the opening tip)`,
+      };
+    }
+    case "quarter_outscore": {
+      const quarter = rule.triggerValue ?? 3;
+      const [ourPts, theirPts] = summary
+        ? getQuarterPoints(summary, espnTeamId, theirs?.team?.id ?? "", quarter)
+        : [0, 0];
+      const hit = ourPts > theirPts;
+      return {
+        triggered: hit,
+        gameInfo: `${scoreLine} (${teamName} outscored ${oppName} ${ourPts}-${theirPts} in Q${quarter})`,
+      };
+    }
+    case "quarter_missed_ft": {
+      const missed = summary
+        ? countQuarterMissedFreeThrows(summary, theirs?.team?.id ?? "")
+        : 0;
+      const hit = missed >= (rule.triggerValue ?? 0);
+      return {
+        triggered: hit,
+        gameInfo: `${scoreLine} (${oppName} missed ${missed} fourth-quarter free throws)`,
+      };
+    }
     case "team_touchdowns": {
       const tds = summary
         ? countNflScoringPlays(summary, espnTeamId, (t) =>
@@ -344,8 +437,7 @@ export function evaluateRule(
       const sacks = summary
         ? getNflPlays(summary).filter(
             ({ play, possessionTeamId }) =>
-              possessionTeamId !== espnTeamId &&
-              play.type?.text === "Sack",
+              possessionTeamId !== espnTeamId && play.type?.text === "Sack",
           ).length
         : 0;
       const hit = sacks >= (rule.triggerValue ?? 0);
@@ -358,7 +450,8 @@ export function evaluateRule(
       const ints = summary
         ? getNflPlays(summary).filter(({ play, possessionTeamId }) => {
             if (possessionTeamId === espnTeamId) return false;
-            const hay = `${play.type?.text ?? ""} ${play.text ?? ""}`.toLowerCase();
+            const hay =
+              `${play.type?.text ?? ""} ${play.text ?? ""}`.toLowerCase();
             return hay.includes("intercept");
           }).length
         : 0;

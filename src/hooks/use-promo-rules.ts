@@ -9,6 +9,7 @@ import type { PromoRule } from '@/lib/types';
  */
 
 interface PromoMaps {
+  rules: PromoRule[];
   rulesById: Map<string, PromoRule>;
   rulesByTeam: Map<string, PromoRule>;
 }
@@ -32,6 +33,7 @@ export function usePromoRules(): PromoMaps {
   return useMemo(() => {
     const list = rules ?? [];
     return {
+      rules: list,
       rulesById: new Map(list.map((r) => [r.id, r])),
       rulesByTeam: new Map(list.map((r) => [r.teamId, r])),
     };

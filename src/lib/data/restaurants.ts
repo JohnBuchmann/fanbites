@@ -87,6 +87,13 @@ export const RESTAURANT_LINKS: RestaurantLink[] = [
     playStoreUrl:
       "https://play.google.com/store/apps/details?id=com.wendys.nutrition-tool",
   },
+  {
+    restaurant: "Culver's",
+    appScheme: "culvers://",
+    appStoreUrl: "https://apps.apple.com/app/culvers/id1438400000",
+    playStoreUrl:
+      "https://play.google.com/store/apps/details?id=com.culvers.ordering",
+  },
 ];
 
 export function getRestaurantBrand(

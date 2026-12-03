@@ -4,7 +4,19 @@ import type { RewardImageKey } from "@/lib/types";
 
 const REWARD_IMAGE_SOURCES: Partial<
   Record<RewardImageKey, ImageSourcePropType>
-> = {};
+> = {
+  antojitos: require("@/assets/images/food/antijitos.png"),
+  "breakfast-taco": require("@/assets/images/food/breakfast-taco.png"),
+  burger: require("@/assets/images/food/burger.png"),
+  "chicken-sandwich": require("@/assets/images/food/chicken-sandwich.png"),
+  coffee: require("@/assets/images/food/coffee.png"),
+  frosty: require("@/assets/images/food/icecream.png"),
+  nuggets: require("@/assets/images/food/nuggets.png"),
+  taco: require("@/assets/images/food/taco.png"),
+  fries: require("@/assets/images/food/fries.png"),
+  pizza: require("@/assets/images/food/pizza.png"),
+  hotdog: require("@/assets/images/food/hotdog.png"),
+};
 
 const REWARD_EMOJIS: Record<RewardImageKey, string> = {
   antojitos: "🧀",
@@ -15,6 +27,9 @@ const REWARD_EMOJIS: Record<RewardImageKey, string> = {
   frosty: "🍦",
   nuggets: "🍗",
   taco: "🌮",
+  fries: "🍟",
+  pizza: "🍕",
+  hotdog: "🌭",
   generic: "🎁",
 };
 
@@ -43,9 +58,7 @@ export function RewardImage({
           resizeMode="contain"
         />
       ) : (
-        <Text style={{ fontSize: size * 0.45 }}>
-          {REWARD_EMOJIS[imageKey]}
-        </Text>
+        <Text style={{ fontSize: size * 0.45 }}>{REWARD_EMOJIS[imageKey]}</Text>
       )}
     </View>
   );

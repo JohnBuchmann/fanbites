@@ -1,8 +1,9 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 export const FREE_TEAM_LIMIT = 1;
+export const MAX_TEAM_LIMIT = 25;
 
 interface AppState {
   selectedTeamIds: string[];
@@ -11,6 +12,7 @@ interface AppState {
   claimedDealIds: string[];
   isPro: boolean;
   hasRequestedNotifications: boolean;
+  zipCode: string;
   _hasHydrated: boolean;
   setHasHydrated: (hydrated: boolean) => void;
   toggleTeam: (teamId: string) => void;
@@ -19,6 +21,7 @@ interface AppState {
   markClaimed: (dealId: string) => void;
   setPro: (isPro: boolean) => void;
   setHasRequestedNotifications: (requested: boolean) => void;
+  setZipCode: (zip: string) => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -30,16 +33,24 @@ export const useAppStore = create<AppState>()(
       claimedDealIds: [],
       isPro: false,
       hasRequestedNotifications: false,
+      zipCode: "",
       _hasHydrated: false,
       setHasHydrated: (hydrated) => set({ _hasHydrated: hydrated }),
       toggleTeam: (teamId) =>
-        set((state) => ({
-          selectedTeamIds: state.selectedTeamIds.includes(teamId)
-            ? state.selectedTeamIds.filter((id) => id !== teamId)
-            : [...state.selectedTeamIds, teamId],
-        })),
+        set((state) => {
+          if (state.selectedTeamIds.includes(teamId)) {
+            return {
+              selectedTeamIds: state.selectedTeamIds.filter(
+                (id) => id !== teamId,
+              ),
+            };
+          }
+          if (state.selectedTeamIds.length >= MAX_TEAM_LIMIT) return {};
+          return { selectedTeamIds: [...state.selectedTeamIds, teamId] };
+        }),
       completeOnboarding: () => set({ hasCompletedOnboarding: true }),
-      setMorningReminders: (enabled) => set({ morningRemindersEnabled: enabled }),
+      setMorningReminders: (enabled) =>
+        set({ morningRemindersEnabled: enabled }),
       markClaimed: (dealId) =>
         set((state) => ({
           claimedDealIds: state.claimedDealIds.includes(dealId)
@@ -49,9 +60,10 @@ export const useAppStore = create<AppState>()(
       setPro: (isPro) => set({ isPro }),
       setHasRequestedNotifications: (requested) =>
         set({ hasRequestedNotifications: requested }),
+      setZipCode: (zip) => set({ zipCode: zip }),
     }),
     {
-      name: 'fanbites-storage',
+      name: "fanbites-storage",
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({
         selectedTeamIds: state.selectedTeamIds,
@@ -60,6 +72,7 @@ export const useAppStore = create<AppState>()(
         claimedDealIds: state.claimedDealIds,
         isPro: state.isPro,
         hasRequestedNotifications: state.hasRequestedNotifications,
+        zipCode: state.zipCode,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);

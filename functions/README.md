@@ -55,7 +55,8 @@ firebase deploy --only functions,firestore --project YOUR_PROJECT_ID
 
 Scheduled functions require the Blaze plan. The exported jobs are
 `checkCompletedGames` (hourly noon through 2 AM Eastern) and `morningReminder`
-(8:30 AM Eastern). Duplicate-push protection is still outstanding.
+(8:30 AM Eastern). Triggered promos are deduplicated by document ID
+(`{eventId}_{ruleId}`) — repeat evaluations update nothing and send no push.
 
 The AI scraper, seed callable, and suggestion approval callable remain in source
 but are not exported for v1. Neither GEMINI_API_KEY nor ADMIN_KEY is required

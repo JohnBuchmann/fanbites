@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { getFirestoreModule } from '@/lib/firebase';
 import type { TriggeredPromo } from '@/lib/types';
+import { MAX_TEAM_LIMIT } from '@/store/app-store';
 
 export function useTriggeredPromos(selectedTeamIds: string[]): {
   active: TriggeredPromo[];
@@ -10,7 +11,7 @@ export function useTriggeredPromos(selectedTeamIds: string[]): {
   const [active, setActive] = useState<TriggeredPromo[]>([]);
   const [history, setHistory] = useState<TriggeredPromo[]>([]);
   const [now, setNow] = useState(() => Date.now());
-  const teamKey = selectedTeamIds.join(',');
+  const teamKey = selectedTeamIds.slice(0, MAX_TEAM_LIMIT).join(',');
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60_000);

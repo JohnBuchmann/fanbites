@@ -3,6 +3,8 @@ import { LeagueId } from "./data/leagues";
 export interface Team {
   id: string;
   name: string;
+  /** Common nickname/alternate name used for search, e.g. "Sixers". */
+  alternateName?: string;
   city: string;
   abbreviation: string;
   league: LeagueId;
@@ -20,6 +22,10 @@ export type TriggerType =
   | "scoring_run"
   | "quarter_made_ft"
   | "team_dunks"
+  | "quarter_outscore"
+  | "tip_off_win"
+  | "team_blocks"
+  | "quarter_missed_ft"
   // NFL
   | "team_touchdowns"
   | "team_passing_td"
@@ -42,7 +48,15 @@ export type RewardImageKey =
   | "frosty"
   | "nuggets"
   | "taco"
+  | "fries"
+  | "pizza"
+  | "hotdog"
   | "generic";
+
+export interface MarketRegion {
+  /** ISO-style 2-letter US state or Canadian province codes, e.g. "WI", "PA", "ON". */
+  regions?: string[];
+}
 
 export interface ClaimRule {
   nextDay: boolean;
@@ -50,7 +64,12 @@ export interface ClaimRule {
   hour?: number;
   minute?: number;
   skipSunday?: boolean;
+  /** Rolling window: deadline is N hours after the trigger. Overrides the other fields. */
+  hoursAfterWin?: number;
 }
+
+/** How the reward is redeemed. Omitted = 'app' (deep-link into the restaurant app). */
+export type ClaimMethod = "app" | "in-store" | "online" | "text";
 
 export interface PromoRule {
   id: string;
@@ -64,8 +83,13 @@ export interface PromoRule {
   venue: "home" | "away" | "any";
   claim: ClaimRule;
   claimDeadline: string;
+  /** Redemption channel; defaults to 'app'. */
+  claimMethod?: ClaimMethod;
+  /** Destination for the claim action: web URL or sms: link. */
+  claimUrl?: string;
   redemptionNote?: string;
   finePrint?: string;
+  market?: MarketRegion;
   status: "active" | "offseason";
   seasonTypes: string[];
 }

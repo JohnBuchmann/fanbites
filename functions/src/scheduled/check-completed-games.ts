@@ -6,11 +6,12 @@ import {
   espnDate,
   fetchScoreboard,
   fetchSummary,
+  gameEndedAt,
   type EspnEvent,
 } from '../espn';
 import { evaluateRule, isGameFinal, matcheTeamAndVenue } from '../evaluate';
 import { getActiveRules, getTeams, saveTriggeredPromo } from '../firestore';
-import { computeClaimBy } from '../time';
+import { computeClaimBy, marketTimeZone } from '../time';
 import type { LeagueId, TriggeredPromo, PromoRule, Team } from '../types';
 
 const NEEDS_SUMMARY = new Set([
@@ -19,6 +20,10 @@ const NEEDS_SUMMARY = new Set([
   'scoring_run',
   'quarter_made_ft',
   'team_dunks',
+  'quarter_outscore',
+  'tip_off_win',
+  'team_blocks',
+  'quarter_missed_ft',
   'team_touchdowns',
   'team_passing_td',
   'team_sacks',
@@ -94,13 +99,19 @@ const dates = [espnDate(now), espnDate(new Date(now.getTime() - DAY_MS))];
       if (!teamRules.length) continue;
 
       // Fetch the summary once per event/team if any rule needs it.
-      const needsSummary = teamRules.some((rule) =>
+      const needsStats = teamRules.some((rule) =>
         NEEDS_SUMMARY.has(rule.triggerType),
       );
-      const summary = needsSummary
-        ? ((await fetchSummary(event.id, league)) ?? undefined)
-        : undefined;
-      if (needsSummary && !summary) continue;
+      const needsEndTime = teamRules.some(
+        (rule) => rule.claim.hoursAfterWin !== undefined,
+      );
+      const summary =
+        needsStats || needsEndTime
+          ? ((await fetchSummary(event.id, league)) ?? undefined)
+          : undefined;
+      if (needsStats && !summary) continue;
+      // Real end time from play wallclocks; else detection time (at most ~1h late).
+      const endedAt = (summary && gameEndedAt(summary)) ?? now;
 
       for (const rule of teamRules) {
       const result = evaluateRule(rule, event, team.espnId, summary);
@@ -113,7 +124,12 @@ const dates = [espnDate(now), espnDate(new Date(now.getTime() - DAY_MS))];
         teamId: team.id,
         gameInfo: result.gameInfo,
         triggeredAt: triggeredAt.toISOString(),
-        claimBy: computeClaimBy(triggeredAt, rule.claim).toISOString(),
+        claimBy: computeClaimBy(
+          triggeredAt,
+          rule.claim,
+          endedAt,
+          marketTimeZone(rule.market?.regions),
+        ).toISOString(),
       };
       const created = await saveTriggeredPromo(triggeredPromo);
       if (!created) continue;

@@ -42,6 +42,8 @@ export interface EspnPlay {
   scoreValue?: number;
   team?: { id?: string };
   type?: { id?: string; text?: string };
+  /** Real-world ISO timestamp of the play. */
+  wallclock?: string;
   /** NFL drive plays: yards gained/lost (e.g. FG distance). */
   statYardage?: number;
   /** NFL drive plays: play resulted in a turnover. */
@@ -108,6 +110,18 @@ export function fetchScoreboard(
   league: LeagueId,
 ): Promise<EspnScoreboard | null> {
   return fetchJson(`${scoreboardUrl(league)}?dates=${dateYyyymmdd}&limit=100`);
+}
+
+/** Real-world end time of a game: the latest play wallclock (NBA plays, NFL drive plays). */
+export function gameEndedAt(summary: EspnSummary): Date | undefined {
+  const plays = [
+    ...(summary.plays ?? []),
+    ...(summary.drives?.previous ?? []).flatMap((d) => d.plays ?? []),
+  ];
+  const times = plays
+    .map((p) => Date.parse(p.wallclock ?? ''))
+    .filter(Number.isFinite);
+  return times.length ? new Date(Math.max(...times)) : undefined;
 }
 
 export function fetchSummary(

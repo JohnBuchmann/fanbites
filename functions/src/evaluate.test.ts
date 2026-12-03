@@ -154,6 +154,65 @@ describe('evaluateRule', () => {
     expect(evaluateRule(rule, makeEvent(), PHI, summary).triggered).toBe(true);
   });
 
+  it('team_blocks from box score', () => {
+    const summary: EspnSummary = {
+      boxscore: {
+        teams: [
+          {
+            team: { id: PHI },
+            statistics: [{ name: 'blocks', displayValue: '9' }],
+          },
+        ],
+      },
+    };
+    const rule = makeRule({ triggerType: 'team_blocks', triggerValue: 9 });
+    expect(evaluateRule(rule, makeEvent(), PHI, summary).triggered).toBe(true);
+    const high = makeRule({ triggerType: 'team_blocks', triggerValue: 10 });
+    expect(evaluateRule(high, makeEvent(), PHI, summary).triggered).toBe(false);
+  });
+
+  it('tip_off_win detects the jump-ball winner', () => {
+    const summary: EspnSummary = {
+      plays: [
+        { period: { number: 1 }, team: { id: PHI }, type: { text: 'Jump Ball' } },
+        { period: { number: 1 }, team: { id: PHI }, scoringPlay: true, scoreValue: 2 },
+      ],
+    };
+    const rule = makeRule({ triggerType: 'tip_off_win' });
+    expect(evaluateRule(rule, makeEvent(), PHI, summary).triggered).toBe(true);
+    expect(evaluateRule(rule, makeEvent(), BOS, summary).triggered).toBe(false);
+  });
+
+  it('quarter_outscore compares points in the given quarter', () => {
+    const summary: EspnSummary = {
+      plays: [
+        { period: { number: 3 }, team: { id: PHI }, scoringPlay: true, scoreValue: 3 },
+        { period: { number: 3 }, team: { id: PHI }, scoringPlay: true, scoreValue: 2 },
+        { period: { number: 3 }, team: { id: BOS }, scoringPlay: true, scoreValue: 2 },
+        { period: { number: 4 }, team: { id: BOS }, scoringPlay: true, scoreValue: 3 },
+      ],
+    };
+    const rule = makeRule({ triggerType: 'quarter_outscore', triggerValue: 3 });
+    expect(evaluateRule(rule, makeEvent(), PHI, summary).triggered).toBe(true);
+    const q4 = makeRule({ triggerType: 'quarter_outscore', triggerValue: 4 });
+    expect(evaluateRule(q4, makeEvent(), PHI, summary).triggered).toBe(false);
+  });
+
+  it('quarter_missed_ft counts opponent fourth-quarter misses', () => {
+    const summary: EspnSummary = {
+      plays: [
+        ftPlay(4, BOS, false),
+        ftPlay(4, BOS, false),
+        ftPlay(3, BOS, false), // wrong quarter — ignored
+        ftPlay(4, PHI, false), // our team — ignored
+      ],
+    };
+    const rule = makeRule({ triggerType: 'quarter_missed_ft', triggerValue: 2 });
+    expect(evaluateRule(rule, makeEvent(), PHI, summary).triggered).toBe(true);
+    const high = makeRule({ triggerType: 'quarter_missed_ft', triggerValue: 3 });
+    expect(evaluateRule(high, makeEvent(), PHI, summary).triggered).toBe(false);
+  });
+
   it('consecutive_missed_ft', () => {
     const rule = makeRule({ triggerType: 'consecutive_missed_ft', triggerValue: 1 });
     const summary: EspnSummary = {

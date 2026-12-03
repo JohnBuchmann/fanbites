@@ -15,7 +15,7 @@ import { SectionHeader } from '@/components/section-header';
 import { TeamRow } from '@/components/team-row';
 import { usePromoRules } from '@/hooks/use-promo-rules';
 import { useTeams } from '@/hooks/use-teams';
-import { FREE_TEAM_LIMIT, useAppStore } from '@/store/app-store';
+import { FREE_TEAM_LIMIT, MAX_TEAM_LIMIT, useAppStore } from '@/store/app-store';
 
 export default function SettingsScreen() {
   const selectedTeamIds = useAppStore((s) => s.selectedTeamIds);
@@ -29,7 +29,18 @@ export default function SettingsScreen() {
 
   const handleToggleTeam = (teamId: string) => {
     const alreadySelected = selectedTeamIds.includes(teamId);
-    if (!alreadySelected && !isPro && selectedTeamIds.length >= FREE_TEAM_LIMIT) {
+    if (alreadySelected) {
+      toggleTeam(teamId);
+      return;
+    }
+    if (selectedTeamIds.length >= MAX_TEAM_LIMIT) {
+      Alert.alert(
+        'Team limit reached',
+        `You can follow up to ${MAX_TEAM_LIMIT} teams. Remove a team to add another.`,
+      );
+      return;
+    }
+    if (!isPro && selectedTeamIds.length >= FREE_TEAM_LIMIT) {
       router.push('/paywall');
       return;
     }

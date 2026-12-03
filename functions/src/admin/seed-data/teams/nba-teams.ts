@@ -45,6 +45,7 @@ export const NBA_TEAMS: Team[] = [
     {
         id: "nba_cavaliers",
         name: "Cavaliers",
+        alternateName: "Cavs",
         city: "Cleveland",
         abbreviation: "CLE",
         league: "nba",
@@ -55,6 +56,7 @@ export const NBA_TEAMS: Team[] = [
     {
         id: "nba_mavericks",
         name: "Mavericks",
+        alternateName: "Mavs",
         city: "Dallas",
         abbreviation: "DAL",
         league: "nba",
@@ -85,6 +87,7 @@ export const NBA_TEAMS: Team[] = [
     {
         id: "nba_warriors",
         name: "Warriors",
+        alternateName: "Dubs",
         city: "Golden State",
         abbreviation: "GSW",
         league: "nba",
@@ -156,6 +159,7 @@ export const NBA_TEAMS: Team[] = [
     {
         id: "nba_timberwolves",
         name: "Timberwolves",
+        alternateName: "Wolves",
         city: "Minnesota",
         abbreviation: "MIN",
         league: "nba",
@@ -179,6 +183,7 @@ export const NBA_TEAMS: Team[] = [
     {
         id: "nba_76ers",
         name: "76ers",
+        alternateName: "Sixers",
         city: "Philadelphia",
         abbreviation: "PHI",
         league: "nba",
@@ -220,6 +225,7 @@ export const NBA_TEAMS: Team[] = [
     {
         id: "nba_raptors",
         name: "Raptors",
+        alternateName: "Raps",
         city: "Toronto",
         abbreviation: "TOR",
         league: "nba",
@@ -246,5 +252,26 @@ export const NBA_TEAMS: Team[] = [
         espnId: "27",
         colors: { primary: "#002B5C", secondary: "#E31837" },
         marketNote: "Washington DC metro area",
+    },
+    {
+        id: "nba_magic",
+        name: "Magic",
+        city: "Orlando",
+        abbreviation: "ORL",
+        league: "nba",
+        espnId: "19",
+        colors: { primary: "#0077C0", secondary: "#C4CED4" },
+        marketNote: "Greater Orlando area",
+    },
+    {
+        id: "nba_blazers",
+        name: "Trail Blazers",
+        alternateName: "Blazers",
+        city: "Portland",
+        abbreviation: "POR",
+        league: "nba",
+        espnId: "22",
+        colors: { primary: "#E03A3E", secondary: "#000000" },
+        marketNote: "Portland metro area",
     },
 ];

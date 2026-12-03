@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.espnDate = espnDate;
 exports.fetchScoreboard = fetchScoreboard;
+exports.gameEndedAt = gameEndedAt;
 exports.fetchSummary = fetchSummary;
 const LEAGUE_PATHS = {
     nba: 'basketball/nba',
@@ -37,6 +38,17 @@ function espnDate(date, timeZone = 'America/New_York') {
 }
 function fetchScoreboard(dateYyyymmdd, league) {
     return fetchJson(`${scoreboardUrl(league)}?dates=${dateYyyymmdd}&limit=100`);
+}
+/** Real-world end time of a game: the latest play wallclock (NBA plays, NFL drive plays). */
+function gameEndedAt(summary) {
+    const plays = [
+        ...(summary.plays ?? []),
+        ...(summary.drives?.previous ?? []).flatMap((d) => d.plays ?? []),
+    ];
+    const times = plays
+        .map((p) => Date.parse(p.wallclock ?? ''))
+        .filter(Number.isFinite);
+    return times.length ? new Date(Math.max(...times)) : undefined;
 }
 function fetchSummary(eventId, league) {
     return fetchJson(`${summaryUrl(league)}?event=${eventId}`);

@@ -25,12 +25,12 @@ async function main() {
         throw new Error(`No catalog promo rule for team: ${teamId}`);
     const triggeredAt = new Date();
     const triggeredPromo = {
-        id: `test_${rule.id}`,
+        id: `test_${rule.id}_${Date.now()}`,
         ruleId: rule.id,
         teamId: team.id,
         gameInfo: `Test trigger — ${rule.triggerDescription}`,
         triggeredAt: triggeredAt.toISOString(),
-        claimBy: (0, time_1.computeClaimBy)(triggeredAt, rule.claim).toISOString(),
+        claimBy: (0, time_1.computeClaimBy)(triggeredAt, rule.claim, undefined, (0, time_1.marketTimeZone)(rule.market?.regions)).toISOString(),
     };
     const db = (0, firestore_1.getFirestore)((0, app_1.initializeApp)({ projectId }));
     await db

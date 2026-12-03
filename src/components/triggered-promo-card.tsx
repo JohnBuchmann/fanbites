@@ -42,12 +42,29 @@ export function TriggeredPromoCard({
 
   if (!team || !rule) return null;
 
+  const claimMethod = rule.claimMethod ?? "app";
+  const labels = {
+    app: "Claim",
+    "in-store": "How to claim",
+    online: "Claim online",
+    text: "Text to claim",
+  } as const;
+
   const claim = async () => {
-    if (await openRestaurantApp(rule.restaurant)) {
+    if (claimMethod === "app" && (await openRestaurantApp(rule.restaurant))) {
       markClaimed(trigger.id);
-    } else {
-      router.push(`/deal/${trigger.id}`);
+      return;
     }
+    if (claimMethod !== "in-store" && rule.claimUrl) {
+      try {
+        await Linking.openURL(rule.claimUrl);
+        markClaimed(trigger.id);
+        return;
+      } catch {
+        // fall through to the detail screen
+      }
+    }
+    router.push(`/deal/${trigger.id}`);
   };
 
   return (
@@ -56,7 +73,7 @@ export function TriggeredPromoCard({
         <View className="min-w-0 flex-1">
           <Text
             className="text-xl font-bold text-white"
-            numberOfLines={1}
+            // numberOfLines={1}
             adjustsFontSizeToFit
           >
             {rule.reward}
@@ -89,7 +106,9 @@ export function TriggeredPromoCard({
             onPress={claim}
             className="rounded-full bg-white px-5 py-2"
           >
-            <Text className="text-sm font-bold text-black">Claim</Text>
+            <Text className="text-sm font-bold text-black">
+              {labels[claimMethod]}
+            </Text>
           </Pressable>
         )}
       </View>

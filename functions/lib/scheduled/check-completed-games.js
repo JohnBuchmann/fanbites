@@ -15,6 +15,10 @@ const NEEDS_SUMMARY = new Set([
     'scoring_run',
     'quarter_made_ft',
     'team_dunks',
+    'quarter_outscore',
+    'tip_off_win',
+    'team_blocks',
+    'quarter_missed_ft',
     'team_touchdowns',
     'team_passing_td',
     'team_sacks',
@@ -81,12 +85,15 @@ async function runCompletedGamesCheck() {
             if (!teamRules.length)
                 continue;
             // Fetch the summary once per event/team if any rule needs it.
-            const needsSummary = teamRules.some((rule) => NEEDS_SUMMARY.has(rule.triggerType));
-            const summary = needsSummary
+            const needsStats = teamRules.some((rule) => NEEDS_SUMMARY.has(rule.triggerType));
+            const needsEndTime = teamRules.some((rule) => rule.claim.hoursAfterWin !== undefined);
+            const summary = needsStats || needsEndTime
                 ? ((await (0, espn_1.fetchSummary)(event.id, league)) ?? undefined)
                 : undefined;
-            if (needsSummary && !summary)
+            if (needsStats && !summary)
                 continue;
+            // Real end time from play wallclocks; else detection time (at most ~1h late).
+            const endedAt = (summary && (0, espn_1.gameEndedAt)(summary)) ?? now;
             for (const rule of teamRules) {
                 const result = (0, evaluate_1.evaluateRule)(rule, event, team.espnId, summary);
                 if (!result.triggered)
@@ -98,7 +105,7 @@ async function runCompletedGamesCheck() {
                     teamId: team.id,
                     gameInfo: result.gameInfo,
                     triggeredAt: triggeredAt.toISOString(),
-                    claimBy: (0, time_1.computeClaimBy)(triggeredAt, rule.claim).toISOString(),
+                    claimBy: (0, time_1.computeClaimBy)(triggeredAt, rule.claim, endedAt, (0, time_1.marketTimeZone)(rule.market?.regions)).toISOString(),
                 };
                 const created = await (0, firestore_1.saveTriggeredPromo)(triggeredPromo);
                 if (!created)

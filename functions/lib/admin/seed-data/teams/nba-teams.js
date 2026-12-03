@@ -46,6 +46,7 @@ exports.NBA_TEAMS = [
     {
         id: "nba_cavaliers",
         name: "Cavaliers",
+        alternateName: "Cavs",
         city: "Cleveland",
         abbreviation: "CLE",
         league: "nba",
@@ -56,6 +57,7 @@ exports.NBA_TEAMS = [
     {
         id: "nba_mavericks",
         name: "Mavericks",
+        alternateName: "Mavs",
         city: "Dallas",
         abbreviation: "DAL",
         league: "nba",
@@ -86,6 +88,7 @@ exports.NBA_TEAMS = [
     {
         id: "nba_warriors",
         name: "Warriors",
+        alternateName: "Dubs",
         city: "Golden State",
         abbreviation: "GSW",
         league: "nba",
@@ -157,6 +160,7 @@ exports.NBA_TEAMS = [
     {
         id: "nba_timberwolves",
         name: "Timberwolves",
+        alternateName: "Wolves",
         city: "Minnesota",
         abbreviation: "MIN",
         league: "nba",
@@ -180,6 +184,7 @@ exports.NBA_TEAMS = [
     {
         id: "nba_76ers",
         name: "76ers",
+        alternateName: "Sixers",
         city: "Philadelphia",
         abbreviation: "PHI",
         league: "nba",
@@ -221,6 +226,7 @@ exports.NBA_TEAMS = [
     {
         id: "nba_raptors",
         name: "Raptors",
+        alternateName: "Raps",
         city: "Toronto",
         abbreviation: "TOR",
         league: "nba",
@@ -247,5 +253,26 @@ exports.NBA_TEAMS = [
         espnId: "27",
         colors: { primary: "#002B5C", secondary: "#E31837" },
         marketNote: "Washington DC metro area",
+    },
+    {
+        id: "nba_magic",
+        name: "Magic",
+        city: "Orlando",
+        abbreviation: "ORL",
+        league: "nba",
+        espnId: "19",
+        colors: { primary: "#0077C0", secondary: "#C4CED4" },
+        marketNote: "Greater Orlando area",
+    },
+    {
+        id: "nba_blazers",
+        name: "Trail Blazers",
+        alternateName: "Blazers",
+        city: "Portland",
+        abbreviation: "POR",
+        league: "nba",
+        espnId: "22",
+        colors: { primary: "#E03A3E", secondary: "#000000" },
+        marketNote: "Portland metro area",
     },
 ];

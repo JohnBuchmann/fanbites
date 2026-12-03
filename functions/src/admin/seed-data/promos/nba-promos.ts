@@ -3,29 +3,54 @@ import type { CatalogPromoRule } from "../types";
 export const NBA_PROMOS: CatalogPromoRule[] = [
   {
     id: "rule_76ers_nuggets",
+    market: { regions: ["PA", "NJ", "DE"] },
     status: "active",
-    seasonTypes: ["regular"],
+    seasonTypes: ["regular", "playoffs"],
     teamId: "nba_76ers",
     restaurant: "Chick-fil-A",
-    reward: "Free 8-ct Chicken Nuggets",
+    reward: "Free 5-ct Chicken Nuggets (scales to 8-ct on 2nd, 12-ct on 3rd)",
     rewardImage: "nuggets",
     triggerDescription:
-      "Opponent misses 2 consecutive free throws in the 2nd half",
+      "Opponent misses 2 consecutive free throws in the 2nd half (1st = 5-ct, 2nd = 8-ct, 3rd = 12-ct)",
     triggerType: "consecutive_missed_ft",
     triggerValue: 1,
     venue: "home",
     claim: { nextDay: true, hour: 10, minute: 30, skipSunday: true },
-    claimDeadline: "Claim in the Chick-fil-A app by 10:30 AM the next day",
+    claimDeadline:
+      "Claim in the Chick-fil-A app by 10:30 AM the next business day",
     redemptionNote:
-      "Reward appears in the Chick-fil-A app the morning after the game.",
+      "Reward appears in the Chick-fil-A app the morning after the game (5-ct, 8-ct, or 12-ct depending on how many times it triggers).",
     finePrint:
       "Valid at participating Greater Philadelphia Chick-fil-A locations only. If the game falls on a Saturday, the claim window moves to Monday.",
     sourceUrl: "https://www.nba.com/sixers/bricken-for-chicken",
-    season: "2025-26",
-    lastVerifiedAt: "2025-12-01",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
   },
+  //   {
+  //     id: "rule_76ers_sizzli",
+  //     market: { regions: ["PA", "NJ", "DE"] }, // Philadelphia DMA
+  //     status: "active",
+  //     seasonTypes: ["regular"],
+  //     teamId: "nba_76ers",
+  //     restaurant: "Wawa",
+  //     reward: "Free Wawa Sizzli",
+  //     rewardImage: "sizzli",
+  //     triggerDescription: "76ers make a buzzer beater at the end of any quarter during a Wednesday home game",
+  //     triggerType: "quarter_buzzer_beater",
+  //     triggerValue: 1,
+  //     venue: "home",
+  //     daysOfWeek: ["Wednesday"], // Optional filter if your engine supports day-specific triggers
+  //     claim: { nextDay: true, startHour: 5, endHour: 11, skipSunday: false },
+  //     claimDeadline: "Redeem in the Wawa App the next morning between 5:00 AM and 11:00 AM",
+  //     redemptionNote: "Order through the Wawa App the morning after the game and enter the broadcast promo code.",
+  //     finePrint: "Valid on Wednesday home games only. Limit one free Sizzli per promo day at participating Philadelphia DMA Wawa locations.",
+  //     sourceUrl: "https://www.nba.com/sixers",
+  //     season: "2026-27",
+  //     lastVerifiedAt: "2026-12-02",
+  // }
   {
     id: "rule_clippers_chicken_sandwich",
+    market: { regions: ["CA"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_clippers",
@@ -37,24 +62,25 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     triggerType: "consecutive_missed_ft",
     triggerValue: 1,
     venue: "home",
-    claim: { nextDay: true, hour: 10, minute: 30, skipSunday: true },
+    claim: { nextDay: false, hour: 23, minute: 59, skipSunday: false },
     claimDeadline:
-      "Claim in the Chick-fil-A app before 10:30 AM the following day",
+      "Claim in the Chick-fil-A app by 11:59 PM on game night (with location services enabled at Intuit Dome)",
     redemptionNote:
-      "Reward loads into the Chick-fil-A app for fans in the Greater Los Angeles area or in attendance at Intuit Dome.",
+      "Reward loads into the Chick-fil-A app for fans in attendance at Intuit Dome; must be claimed by 11:59 PM the night of the game.",
     finePrint:
       "Valid at participating Southern California Chick-fil-A locations. Closed Sundays.",
-    sourceUrl: "https://www.cfasocal.com/",
-    season: "2025-26",
-    lastVerifiedAt: "2026-12-01",
+    sourceUrl: "https://www.cfasocal.com/promotion-details/fowl-shot",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
   },
   {
     id: "rule_timberwolves_chicken",
+    market: { regions: ["MN"] },
     status: "active",
     seasonTypes: ["regular", "playoffs"],
     teamId: "nba_timberwolves",
     restaurant: "Chick-fil-A",
-    reward: "Free Chick-fil-A Chicken Sandwich or 8-ct Nuggets",
+    reward: "Free Chick-fil-A Original Chicken Sandwich",
     rewardImage: "chicken-sandwich",
     triggerDescription:
       "Visiting team misses 2 consecutive free throws in the 4th quarter or overtime",
@@ -71,10 +97,37 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     sourceUrl:
       "https://www.dealsonmeals.app/deals/mn/chick-fil-a/free-chicken-timberwolves-missed-free-throws",
     season: "2026-27",
-    lastVerifiedAt: "2026-12-01",
+    lastVerifiedAt: "2026-12-02",
+  },
+  {
+    id: "rule_timberwolves_fries",
+    market: { regions: ["MN"] },
+    status: "active",
+    seasonTypes: ["regular"],
+    teamId: "nba_timberwolves",
+    restaurant: "McDonald's",
+    reward: "Free Any-Size Fries (with $2+ purchase)",
+    rewardImage: "fries",
+    triggerDescription:
+      "Minnesota Timberwolves make 11 or more 3-pointers in a game",
+    triggerType: "three_pointers",
+    triggerValue: 11,
+    venue: "any",
+    claim: { nextDay: true, hour: 23, minute: 59, skipSunday: false },
+    claimDeadline:
+      "Claim in the McDonald's app starting the day after the game (valid for 2 days)",
+    redemptionNote:
+      "Open the McDonald's app (McDonald's Rewards opted in) and select the offer under App Exclusive Deals.",
+    finePrint:
+      "Requires a minimum $2 purchase. Valid at participating Minnesota McDonald's locations.",
+    sourceUrl:
+      "https://www.dealsonmeals.app/deals/mn/mcdonalds/free-fries-timberwolves-three-pointers",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
   },
   {
     id: "rule_hornets_nuggets",
+    market: { regions: ["NC"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_hornets",
@@ -82,7 +135,7 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     reward: "Free 8-ct Chicken Nuggets",
     rewardImage: "nuggets",
     triggerDescription:
-      "Visiting team misses 2 consecutive free throws in the 4th quarter (or Hornets record 9+ blocks)",
+      "Visiting team misses 2 consecutive free throws in the 4th quarter",
     triggerType: "consecutive_missed_ft",
     triggerValue: 1,
     venue: "home",
@@ -94,10 +147,36 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
       "Valid at participating Charlotte-area Chick-fil-A restaurants. Closed Sundays.",
     sourceUrl: "https://www.dealsonmeals.app/restaurant/chick-fil-a",
     season: "2026-27",
-    lastVerifiedAt: "2026-12-01",
+    lastVerifiedAt: "2026-12-02",
+  },
+  {
+    id: "rule_hornets_blocks_nuggets",
+    market: { regions: ["NC"] },
+    status: "active",
+    seasonTypes: ["regular"],
+    teamId: "nba_hornets",
+    restaurant: "Chick-fil-A",
+    reward: "Free Chick-fil-A Nuggets",
+    rewardImage: "nuggets",
+    triggerDescription:
+      "Charlotte Hornets record 9 or more blocks in a home game (Nine for Nuggets)",
+    triggerType: "team_blocks",
+    triggerValue: 9,
+    venue: "home",
+    claim: { nextDay: true, hour: 10, minute: 30, skipSunday: true },
+    claimDeadline: "Claim via the Chick-fil-A app after a qualifying home game",
+    redemptionNote:
+      "Available to fans in attendance at Spectrum Center via the Chick-fil-A app.",
+    finePrint:
+      "Valid at participating Charlotte-area Chick-fil-A locations. Closed Sundays.",
+    sourceUrl:
+      "https://www.dealsonmeals.app/deals/nc/chick-fil-a/free-nuggets-hornets-nine-for-nuggets",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
   },
   {
     id: "rule_jazz_chicken_sandwich",
+    market: { regions: ["UT"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_jazz",
@@ -109,27 +188,53 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     triggerType: "consecutive_missed_ft",
     triggerValue: 1,
     venue: "home",
-    claim: { nextDay: true, hour: 10, minute: 30, skipSunday: true },
+    claim: { nextDay: false, hour: 23, minute: 59, skipSunday: false },
     claimDeadline:
-      "Claim via the Chick-fil-A app following the qualifying game",
+      "Claim in the Chick-fil-A app on game night shortly after the qualifying game (with location services enabled)",
     redemptionNote:
-      "Offer populates in the Chick-fil-A app for participating Utah locations.",
+      "Open the Chick-fil-A app with location services enabled in Utah within ~15-45 minutes after the misses/game to activate the reward.",
     finePrint:
       "Valid at participating Utah Chick-fil-A locations only. Closed Sundays.",
     sourceUrl: "https://www.dealsonmeals.app/restaurant/chick-fil-a",
     season: "2026-27",
-    lastVerifiedAt: "2026-12-01",
+    lastVerifiedAt: "2026-12-02",
+  },
+  {
+    id: "rule_jazz_mcdonalds_cheeseburger",
+    market: { regions: ["UT"] },
+    status: "active",
+    seasonTypes: ["regular"],
+    teamId: "nba_jazz",
+    restaurant: "McDonald's",
+    reward: "Free Double Cheeseburger (with $2+ purchase)",
+    rewardImage: "burger",
+    triggerDescription: "Utah Jazz win the opening tip-off in any game",
+    triggerType: "tip_off_win",
+    triggerValue: 1,
+    venue: "any",
+    claim: { nextDay: true, hour: 23, minute: 59, skipSunday: false },
+    claimDeadline:
+      "Claim in the McDonald's app the day after the game (valid for 3 days)",
+    redemptionNote:
+      "Must opt into McDonald's Rewards and redeem via the Deals tab in the McDonald's app.",
+    finePrint:
+      "Requires a minimum $2 purchase. Valid at participating Utah McDonald's locations.",
+    sourceUrl:
+      "https://www.dealsonmeals.app/deals/ut/mcdonalds/free-double-cheeseburger-jazz-tip-off",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
   },
   {
     id: "rule_pacers_chicken_sandwich",
+    market: { regions: ["IN"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_pacers",
     restaurant: "Chick-fil-A",
-    reward: "Free Chick-fil-A Chicken Sandwich",
-    rewardImage: "chicken-sandwich",
+    reward: "Free 8-ct Chicken Nuggets",
+    rewardImage: "nuggets",
     triggerDescription:
-      "Opposing player misses 2 consecutive free throws in the 4th quarter",
+      "Opposing player misses 2 consecutive free throws during a home game (Bricken for Chicken)",
     triggerType: "consecutive_missed_ft",
     triggerValue: 1,
     venue: "home",
@@ -140,12 +245,60 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     finePrint:
       "Valid at participating Central Indiana Chick-fil-A locations. If triggered on a Saturday, claim moves to Monday.",
     sourceUrl:
-      "https://www.chick-fil-a.com/customer-support/events-and-promotions/market-level-giveaways/how-do-i-redeem-a-reward-for-a-free-menu-item-in-a-sports-game-promotion",
-    season: "2025-26",
-    lastVerifiedAt: "2026-02-21",
+      "https://www.fieldhousefiles.com/p/pacers-injuries-carlisle-ejected-1-7-start",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
+  },
+  {
+    id: "rule_pacers_penn_station",
+    market: { regions: ["IN"] },
+    status: "active",
+    seasonTypes: ["regular"],
+    teamId: "nba_pacers",
+    restaurant: "Penn Station",
+    reward: "BOGO Free Sub",
+    triggerDescription: "Indiana Pacers win a game",
+    triggerType: "win",
+    triggerValue: 1,
+    venue: "any",
+    claim: { nextDay: true, hour: 10, minute: 0, skipSunday: false },
+    claimDeadline: "Text BOGO to 727-722 by 10:00 AM the day after a win",
+    redemptionNote:
+      "Text BOGO to 727-722 by 10:00 AM the next morning to receive the buy-one-get-one-free sub offer.",
+    claimMethod: "text",
+    claimUrl: "sms:727-722?body=BOGO",
+    finePrint: "Valid at participating Indiana Penn Station locations.",
+    sourceUrl:
+      "https://www.fieldhousefiles.com/p/pacers-injuries-carlisle-ejected-1-7-start",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
+  },
+  {
+    id: "rule_pacers_culvers",
+    market: { regions: ["IN"] },
+    status: "active",
+    seasonTypes: ["regular"],
+    teamId: "nba_pacers",
+    restaurant: "Culver's",
+    reward: "Free Medium Cheese Curds",
+    triggerDescription:
+      "Indiana Pacers outscore their opponent in the 3rd quarter of a home game",
+    triggerType: "quarter_outscore",
+    triggerValue: 1,
+    venue: "home",
+    claim: { nextDay: true, hour: 23, minute: 59, skipSunday: false },
+    claimDeadline: "Redeem the day after the game using promo code YESCURDS",
+    redemptionNote:
+      "Use promo code YESCURDS in the Culver's app or online the day after a qualifying home game.",
+    finePrint: "Valid at participating Central Indiana Culver's locations.",
+    sourceUrl:
+      "https://www.fieldhousefiles.com/p/pacers-injuries-carlisle-ejected-1-7-start",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
   },
   {
     id: "rule_hawks_fowl_shot",
+    market: { regions: ["GA"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_hawks",
@@ -165,11 +318,12 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
       "Valid at participating Metro Atlanta Chick-fil-A restaurants. Closed Sundays.",
     sourceUrl:
       "https://www.si.com/nba/hawks/onsi/news/atlanta-hawks-celebrate-opening-of-new-chick-fil-a-location-at-state-farm-arena-01jeny1pzh71",
-    season: "2025-26",
-    lastVerifiedAt: "2026-01-24",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
   },
   {
     id: "rule_wizards_fowl_shot",
+    market: { regions: ["DC", "MD", "VA"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_wizards",
@@ -182,18 +336,20 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     triggerValue: 1,
     venue: "home",
     claim: { nextDay: true, hour: 10, minute: 30, skipSunday: true },
-    claimDeadline: "Claim in the Chick-fil-A app the morning after the game",
+    claimDeadline:
+      "Claim in the Chick-fil-A app by 10:30 AM the day after the game (redeem within 3 days)",
     redemptionNote:
       "Offer appears in the Chick-fil-A app for fans in the DMV area.",
     finePrint:
       "Valid at participating Washington, D.C., Maryland, and Northern Virginia Chick-fil-A locations. Closed Sundays.",
     sourceUrl:
       "https://www.chick-fil-a.com/customer-support/events-and-promotions/market-level-giveaways/how-do-i-redeem-a-reward-for-a-free-menu-item-in-a-sports-game-promotion",
-    season: "2025-26",
-    lastVerifiedAt: "2026-01-17",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
   },
   {
     id: "rule_rockets_whataburger",
+    market: { regions: ["TX"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_rockets",
@@ -219,6 +375,7 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
   },
   {
     id: "rule_lakers_tacos",
+    market: { regions: ["CA"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_lakers",
@@ -231,17 +388,18 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     venue: "any",
     claim: { nextDay: true, hour: 23, minute: 59, skipSunday: false },
     claimDeadline:
-      "Redeem the day after a Lakers win in the Jack in the Box app or online",
+      "Redeem by 11:59 PM PT the day after a Lakers win in the Jack in the Box app or online",
     redemptionNote:
       "Enter promo code LETSGOLAKERS in the Jack App or on online orders the day after a win.",
     finePrint:
       "Requires the purchase of any drink from the app's Drinks category. Valid at participating Los Angeles-area restaurants while supplies last.",
     sourceUrl: "https://mealsteals.co/deals/lakers/",
     season: "2026-27",
-    lastVerifiedAt: "2026-11-29",
+    lastVerifiedAt: "2026-12-02",
   },
   {
     id: "rule_cavaliers_cavalanche_frosty",
+    market: { regions: ["OH"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_cavaliers",
@@ -253,20 +411,22 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     triggerType: "scoring_run",
     triggerValue: 10,
     venue: "home",
-    claim: { nextDay: true, hour: 23, minute: 59, skipSunday: false },
+    claim: { nextDay: false, hoursAfterWin: 24 },
     claimDeadline:
-      "Claim in the Wendy's or Cavaliers app the day after the game",
+      "Redeem within 24 hours of the game at participating Northeast Ohio Wendy's locations",
     redemptionNote:
-      "Offer unlocks in the Wendy's app for Northeast Ohio fans when a Cavalanche occurs.",
+      "Offer unlocks for Northeast Ohio fans within 24 hours of a qualifying Cavalanche game.",
+    claimMethod: "in-store",
     finePrint:
       "Valid at participating Cleveland/Northeast Ohio Wendy's locations only.",
     sourceUrl:
       "https://www.cleveland13news.com/story/cleveland-cavaliers-and-wendy-s-team-up-to-give-away-free-frostys-during-cavalanche-scoring-surges",
     season: "2025-26",
-    lastVerifiedAt: "2025-12-04",
+    lastVerifiedAt: "2026-12-02",
   },
   {
     id: "rule_bucks_frosty",
+    market: { regions: ["WI"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_bucks",
@@ -276,20 +436,22 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     triggerDescription: "Milwaukee Bucks win a game",
     triggerType: "win",
     triggerValue: 1,
-    venue: "home",
-    claim: { nextDay: true, hour: 23, minute: 59, skipSunday: false },
+    venue: "any",
+    claim: { nextDay: false, hoursAfterWin: 24 },
     claimDeadline:
-      "Redeem the day after a Bucks win at participating Wisconsin Wendy's locations",
+      "Redeem within 24 hours after a Bucks win at participating Wisconsin Wendy's locations",
     redemptionNote:
-      "Claim via the Wendy's app or mention the 'Bucks Win, You Win' offer at participating locations.",
+      "Ask for the 'Bucks Win, You Win' free Small Frosty in-store at a participating Wisconsin Wendy's.",
+    claimMethod: "in-store",
     finePrint:
-      "No purchase necessary. Valid at participating Wisconsin Wendy's locations only.",
-    sourceUrl: "https://www.wendys.com/bucks-win-you-win-old",
-    season: "2025-26",
-    lastVerifiedAt: "2025-12-01",
+      "No purchase necessary. Limit one per person per day. Not valid for delivery or digital orders. Not valid within a combo or with any other coupon or offer. Valid at 49 participating Wisconsin Wendy's locations only.",
+    sourceUrl: "https://www.wendys.com/bucks-win-you-win",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
   },
   {
     id: "rule_raptors_antojitos",
+    market: { regions: ["ON"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_raptors",
@@ -300,19 +462,22 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     triggerType: "quarter_made_ft",
     triggerValue: 5,
     venue: "any",
-    claim: { nextDay: true, hour: 23, minute: 59, skipSunday: false },
+    claim: { nextDay: false, hoursAfterWin: 48 },
     claimDeadline:
-      "Redeem within 48 hours starting the day after the regular-season game",
+      "Redeem within 48 hours after the end of the regular-season game",
     redemptionNote:
       "Register your email on the Raptors Free Throw Feast page to receive the digital voucher.",
+    claimMethod: "online",
+    claimUrl: "https://www.montanas.ca/en/partnerships/raptors.html",
     finePrint:
       "Dine-in only with the purchase of a beverage at participating Canadian Montana's locations. Limit one per guest.",
     sourceUrl: "https://www.montanas.ca/en/partnerships/raptors.html",
-    season: "2025-26",
-    lastVerifiedAt: "2025-12-01",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
   },
   {
     id: "rule_kings_taco_bell",
+    market: { regions: ["CA"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_kings",
@@ -337,6 +502,7 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
   },
   {
     id: "rule_pistons_mcnuggets",
+    market: { regions: ["MI"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_pistons",
@@ -359,6 +525,7 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
   },
   {
     id: "rule_spurs_taco_palenque",
+    market: { regions: ["TX"] },
     status: "active",
     seasonTypes: ["playoffs"],
     teamId: "nba_spurs",
@@ -374,6 +541,7 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
       "Redeem between 6:00 AM and 9:00 AM the morning after a Spurs playoff win",
     redemptionNote:
       "Use promo code SPURSWIN in the Taco Palenque app or present it in-restaurant.",
+    claimMethod: "in-store",
     finePrint:
       "Valid at all Taco Palenque locations from 6:00 AM to 9:00 AM the day after a playoff victory.",
     sourceUrl:
@@ -383,21 +551,25 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
   },
   {
     id: "rule_bulls_hotdog",
+    market: { regions: ["IL", "IN"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_bulls",
     restaurant: "Portillo's",
     reward: "Free Regular Chicago-Style Hot Dog or Garden Dog",
+    rewardImage: "hotdog",
     triggerDescription:
       "Opposing player misses 2 consecutive free throws in the 4th quarter",
     triggerType: "consecutive_missed_ft",
     triggerValue: 1,
     venue: "home",
-    claim: { nextDay: false, hour: 23, minute: 59, skipSunday: false },
+    claim: { nextDay: false, hoursAfterWin: 48 },
     claimDeadline:
       "Redeem within 48 hours after the end of the qualifying home game",
     redemptionNote:
       "Register via the Bulls Fourth Quarter Franks promo link/QR code to receive a 7-digit code for the Portillo's app or in-store checkout.",
+    claimMethod: "online",
+    claimUrl: "https://www.portillos.com/about/fourth-quarter-franks/",
     finePrint:
       "Valid at participating Portillo's locations in Illinois plus Merrillville and Schererville, IN. Excludes jumbo dogs, add-ons, and third-party delivery. Limit one per customer.",
     sourceUrl: "https://www.portillos.com/about/fourth-quarter-franks/",
@@ -406,17 +578,19 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
   },
   {
     id: "rule_magic_nuggets",
+    market: { regions: ["FL"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_magic",
     restaurant: "Chick-fil-A",
     reward: "Free 8-ct Chicken Nuggets",
+    rewardImage: "nuggets",
     triggerDescription:
       "Opposing player misses 2 consecutive free throws in the 2nd half",
     triggerType: "consecutive_missed_ft",
     triggerValue: 1,
     venue: "home",
-    claim: { nextDay: true, hour: 10, minute: 30, skipSunday: true },
+    claim: { nextDay: true, hour: 10, minute: 30, skipSunday: false },
     claimDeadline: "Claim in the Chick-fil-A app by 10:30 AM the next day",
     redemptionNote:
       "Offer appears in the Chick-fil-A app with location services enabled in the Greater Orlando market.",
@@ -428,6 +602,7 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
   },
   {
     id: "rule_kings_mountain_mikes",
+    market: { regions: ["CA"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_kings",
@@ -453,11 +628,13 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
   },
   {
     id: "rule_blazers_mcnuggets",
+    market: { regions: ["OR", "WA"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_blazers",
     restaurant: "McDonald's",
     reward: "Free 6-pc Chicken McNuggets",
+    rewardImage: "nuggets",
     triggerDescription:
       "Portland Trail Blazers score 100 or more points in a game",
     triggerType: "score_threshold",
@@ -475,11 +652,13 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
   },
   {
     id: "rule_heat_chickfila",
+    market: { regions: ["FL"] },
     status: "active",
     seasonTypes: ["regular"],
     teamId: "nba_heat",
     restaurant: "Chick-fil-A",
     reward: "Free Original Chick-fil-A Chicken Sandwich",
+    rewardImage: "chicken-sandwich",
     triggerDescription:
       "Opposing player misses 2 consecutive free throws in the 2nd half (select home games)",
     triggerType: "consecutive_missed_ft",
@@ -494,6 +673,106 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
       "Applies only to designated promotional home dates at Kaseya Center. Valid at participating South Florida Chick-fil-A locations. Closed Sundays.",
     sourceUrl:
       "https://www.thefamemag.com/article/chick-fil-a-south-florida-brings-game-day-perks-to-miami-heat-fans",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
+  },
+  {
+    id: "rule_heat_papa_johns",
+    market: { regions: ["FL"] },
+    status: "active",
+    seasonTypes: ["regular"],
+    teamId: "nba_heat",
+    restaurant: "Papa Johns",
+    reward: "50% Off Regular Menu-Priced Pizzas",
+    rewardImage: "pizza",
+    triggerDescription: "Miami Heat win any regular-season game",
+    triggerType: "win",
+    triggerValue: 1,
+    venue: "any",
+    claim: { nextDay: true, hour: 23, minute: 59, skipSunday: false },
+    claimDeadline: "Redeem the day after a Heat win on papajohns.com",
+    redemptionNote:
+      "Order online at papajohns.com using promo code HEATWIN the day after a regular-season victory.",
+    claimMethod: "online",
+    claimUrl: "https://www.papajohns.com",
+    finePrint:
+      "Applies to regular menu-priced pizzas only at participating South Florida locations. Online only.",
+    sourceUrl:
+      "https://www.dealsonmeals.app/deals/fl/papa-johns/50-off-after-heat-win",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
+  },
+  {
+    id: "rule_celtics_fries",
+    market: { regions: ["MA", "NH", "ME", "VT", "RI", "CT"] },
+    status: "active",
+    seasonTypes: ["regular"],
+    teamId: "nba_celtics",
+    restaurant: "McDonald's",
+    reward: "Free Any-Size Fries (with $2+ purchase)",
+    rewardImage: "fries",
+    triggerDescription:
+      "Visiting team misses at least 1 free throw in the 4th quarter of a Celtics home game",
+    triggerType: "quarter_missed_ft",
+    triggerValue: 1,
+    venue: "home",
+    claim: { nextDay: true, hour: 23, minute: 59, skipSunday: false },
+    claimDeadline: "Claim in the McDonald's app the day after the game",
+    redemptionNote:
+      "Open the McDonald's app the day after a qualifying home game to redeem free any-size fries.",
+    finePrint:
+      "Requires a minimum $2 purchase. Valid at participating New England McDonald's locations.",
+    sourceUrl: "https://www.dealsonmeals.app/nh/category/freebies",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
+  },
+  {
+    id: "rule_suns_buffalo_fries",
+    market: { regions: ["AZ"] },
+    status: "active",
+    seasonTypes: ["regular"],
+    teamId: "nba_suns",
+    restaurant: "Native Grill & Wings",
+    reward: "Free Buffalo Fries (with $20+ spend)",
+    rewardImage: "fries",
+    triggerDescription: "Phoenix Suns win a home game",
+    triggerType: "win",
+    triggerValue: 1,
+    venue: "home",
+    claim: { nextDay: true, hour: 23, minute: 59, skipSunday: false },
+    claimDeadline:
+      "Unlocked in the Native Grill & Wings app after Suns home wins",
+    redemptionNote:
+      "Open the Native Grill & Wings app, add $20+ to your cart, and the free Buffalo Fries apply at checkout.",
+    finePrint:
+      "Rewards members only. Requires $20 minimum spend. Valid at participating Arizona locations.",
+    sourceUrl: "https://www.dealsonmeals.app/az/freebies",
+    season: "2026-27",
+    lastVerifiedAt: "2026-12-02",
+  },
+  {
+    id: "rule_mavericks_chickfila",
+    market: { regions: ["TX"] },
+    status: "active",
+    seasonTypes: ["regular"],
+    teamId: "nba_mavericks",
+    restaurant: "Chick-fil-A",
+    reward: "Free Chick-fil-A Chicken Sandwich",
+    rewardImage: "chicken-sandwich",
+    triggerDescription:
+      "Opposing player misses 2 consecutive free throws during a Mavericks home game",
+    triggerType: "consecutive_missed_ft",
+    triggerValue: 1,
+    venue: "home",
+    claim: { nextDay: true, hour: 10, minute: 30, skipSunday: true },
+    claimDeadline:
+      "Claim in the Chick-fil-A app with location services enabled",
+    redemptionNote:
+      "Open the Chick-fil-A app with location services enabled in the Dallas-Fort Worth market to claim.",
+    finePrint:
+      "Valid at participating Dallas-Fort Worth Chick-fil-A locations. Closed Sundays.",
+    sourceUrl:
+      "https://www.si.com/nba/mavericks/onsi/3-thoughts-kyrie-irving-first-signature-game-back-leads-dallas-mavericks-over-unbeaten-houston-rockets-",
     season: "2026-27",
     lastVerifiedAt: "2026-12-02",
   },
