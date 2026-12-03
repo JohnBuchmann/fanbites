@@ -41,3 +41,7 @@ example
 # generated native folders
 /ios
 /android
+
+# Firebase config files (contain Google API key - get from Firebase console)
+google-services.json
+GoogleService-Info.plist

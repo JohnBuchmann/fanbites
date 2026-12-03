@@ -71,6 +71,9 @@ export function TriggeredPromoCard({
     <Card size="none" onPress={() => router.push(`/deal/${trigger.id}`)}>
       <View className="flex-row gap-4 p-4 pb-3">
         <View className="min-w-0 flex-1">
+          <View className="mb-2">
+            <RestaurantPill restaurant={rule.restaurant} />
+          </View>
           <Text
             className="text-xl font-bold text-white"
             // numberOfLines={1}
@@ -81,9 +84,6 @@ export function TriggeredPromoCard({
           <Text className="mt-1 text-sm text-muted" numberOfLines={2}>
             {team.name} • {rule.triggerDescription}
           </Text>
-          <View className="mt-3">
-            <RestaurantPill restaurant={rule.restaurant} />
-          </View>
         </View>
         <View>
           <RewardImage imageKey={rule.rewardImage} />
