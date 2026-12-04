@@ -4,6 +4,7 @@ import type { LeagueId } from './types';
 const LEAGUE_PATHS: Record<LeagueId, string> = {
   nba: 'basketball/nba',
   nfl: 'football/nfl',
+  nhl: 'hockey/nhl',
 };
 
 function scoreboardUrl(league: LeagueId): string {

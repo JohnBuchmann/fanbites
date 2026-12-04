@@ -34,6 +34,16 @@ const REWARD_EMOJIS: Record<RewardImageKey, string> = {
   hotdog: "🌭",
   "cheese-curds": "🧀",
   sub: "🥪",
+  biscuit: "🥐",
+  "breakfast-sandwich": "🥪",
+  burrito: "🌯",
+  chili: "🥣",
+  rotisserie: "🍗",
+  sandwich: "🥪",
+  sizzli: "🥪",
+  soda: "🥤",
+  "waffle-fries": "🍟",
+  wings: "🍗",
   generic: "🎁",
 };
 

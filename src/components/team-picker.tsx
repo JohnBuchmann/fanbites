@@ -130,13 +130,20 @@ export function TeamPicker() {
                       : "border-border bg-card"
                   }`}
                 >
-                  <Text
-                    className={`text-sm font-semibold ${
-                      active ? "text-primary-foreground" : "text-muted"
-                    }`}
-                  >
-                    {id === "all" ? "All" : id.toUpperCase()}
-                  </Text>
+                  <View className="flex-row items-center gap-1.5">
+                    {id !== "all" && (
+                      <Text className="text-md">
+                        {LEAGUES.find((l) => l.id === id)?.icon}
+                      </Text>
+                    )}
+                    <Text
+                      className={`text-sm font-semibold ${
+                        active ? "text-primary-foreground" : "text-muted"
+                      }`}
+                    >
+                      {id === "all" ? "All" : id.toUpperCase()}
+                    </Text>
+                  </View>
                 </Pressable>
               );
             })}

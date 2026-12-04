@@ -21,16 +21,17 @@ export default function RewardsScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
-      <ScrollView contentContainerClassName="gap-5 px-4 pb-8 pt-2">
+      <View className="border-b border-border px-4 py-3">
         <Text className="text-2xl font-bold text-white">Rewards</Text>
-
+      </View>
+      <ScrollView contentContainerClassName="gap-5 px-4 pb-8 pt-4">
         <View className="gap-3">
           <SectionHeader title="Claimable now" />
           {activeRewards.length === 0 ? (
             <EmptyState
               title="No active rewards"
               message="We'll notify you when your teams trigger a reward."
-              image={require("@/assets/images/no-deals.png")}
+              // image={require("@/assets/images/no-deals.png")}
             />
           ) : (
             activeRewards.map((t) => (

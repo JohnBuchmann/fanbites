@@ -245,6 +245,34 @@ function getThreePointersMade(
   return Number((stat?.displayValue ?? "0").split("-")[0]) || 0;
 }
 
+// ---------- NHL helpers ----------
+
+/** All goal plays in an NHL summary (flat plays or scoringPlays). */
+function getNhlGoals(summary: EspnSummary): { teamId?: string; text: string; period?: number }[] {
+  const out: { teamId?: string; text: string; period?: number }[] = [];
+  for (const play of summary.plays ?? []) {
+    const text = `${play.type?.text ?? ""} ${play.text ?? ""}`;
+    if (play.scoringPlay === true || /\bgoal\b/i.test(text)) {
+      out.push({ teamId: play.team?.id, text, period: play.period?.number });
+    }
+  }
+  for (const play of summary.scoringPlays ?? []) {
+    const text = `${play.type?.text ?? ""} ${play.text ?? ""}`;
+    if (/\bgoal\b/i.test(text)) {
+      out.push({ teamId: play.team?.id, text, period: play.period?.number });
+    }
+  }
+  return out;
+}
+
+/** Penalty plays committed by `espnTeamId` (rough proxy for an opponent power play). */
+function countNhlPenalties(summary: EspnSummary, espnTeamId: string): number {
+  return (summary.plays ?? []).filter((play) => {
+    const text = `${play.type?.text ?? ""} ${play.text ?? ""}`;
+    return play.team?.id === espnTeamId && /penalt/i.test(text);
+  }).length;
+}
+
 // Evaluates a promo rule against an ESPN game event and optional summary.
 export function evaluateRule(
   rule: PromoRule,
@@ -523,6 +551,102 @@ export function evaluateRule(
         triggered: hit,
         gameInfo: `${teamName} vs. ${oppName} — ${pairs * 2} consecutive missed FTs in the 2nd half`,
       };
+    }
+    // ---------- NHL ----------
+    case "team_goals": {
+      const goals = getNumericScore(ours);
+      const hit = goals >= (rule.triggerValue ?? 0);
+      return {
+        triggered: hit,
+        gameInfo: `${scoreLine} (${teamName} scored ${goals} goals)`,
+      };
+    }
+    case "shutout_win": {
+      const hit = ours?.winner === true && getNumericScore(theirs) === 0;
+      return {
+        triggered: hit,
+        gameInfo: `${scoreLine} (${teamName} shutout win)`,
+      };
+    }
+    case "first_goal": {
+      const first = summary ? getNhlGoals(summary)[0] : undefined;
+      const hit = first?.teamId === espnTeamId;
+      return {
+        triggered: hit,
+        gameInfo: `${scoreLine} (${hit ? teamName : oppName} scored first)`,
+      };
+    }
+    case "period_goal": {
+      const period = rule.triggerValue ?? 1;
+      const goals = summary
+        ? getNhlGoals(summary).filter(
+            (g) => g.teamId === espnTeamId && g.period === period,
+          ).length
+        : 0;
+      const hit = goals >= 1;
+      return {
+        triggered: hit,
+        gameInfo: `${scoreLine} (${teamName} scored ${goals} goal(s) in period ${period})`,
+      };
+    }
+    case "same_period_goals": {
+      const need = rule.triggerValue ?? 2;
+      const byPeriod = new Map<number, number>();
+      for (const g of summary ? getNhlGoals(summary) : []) {
+        if (g.teamId !== espnTeamId || g.period === undefined) continue;
+        byPeriod.set(g.period, (byPeriod.get(g.period) ?? 0) + 1);
+      }
+      const best = Math.max(0, ...byPeriod.values());
+      const hit = best >= need;
+      return {
+        triggered: hit,
+        gameInfo: `${scoreLine} (${teamName} scored ${best} goals in one period)`,
+      };
+    }
+    case "empty_net_goal": {
+      const goals = summary
+        ? getNhlGoals(summary).filter(
+            (g) => g.teamId === espnTeamId && /empty.?net/i.test(g.text),
+          ).length
+        : 0;
+      const hit = goals >= (rule.triggerValue ?? 1);
+      return {
+        triggered: hit,
+        gameInfo: `${scoreLine} (${teamName} scored ${goals} empty-net goal(s))`,
+      };
+    }
+    case "power_play_goal": {
+      const goals = summary
+        ? getNhlGoals(summary).filter(
+            (g) => g.teamId === espnTeamId && /power.?play/i.test(g.text),
+          ).length
+        : 0;
+      const hit = goals >= (rule.triggerValue ?? 1);
+      return {
+        triggered: hit,
+        gameInfo: `${scoreLine} (${teamName} scored ${goals} power-play goal(s))`,
+      };
+    }
+    case "penalty_kill": {
+      // Approximation: our team took at least one penalty and the opponent
+      // scored no power-play goals.
+      const opponentEspnId = theirs?.team?.id ?? "";
+      const penalties = summary ? countNhlPenalties(summary, espnTeamId) : 0;
+      const oppPpGoals = summary
+        ? getNhlGoals(summary).filter(
+            (g) => g.teamId === opponentEspnId && /power.?play/i.test(g.text),
+          ).length
+        : 0;
+      const hit = penalties >= (rule.triggerValue ?? 1) && oppPpGoals === 0;
+      return {
+        triggered: hit,
+        gameInfo: `${scoreLine} (${teamName} killed ${penalties} penalt${penalties === 1 ? "y" : "ies"})`,
+      };
+    }
+    case "special_game": {
+      // Requires schedule context (e.g. "last home game of the month") that
+      // isn't available from a single event — never triggers until defined.
+      return { triggered: false, gameInfo: scoreLine };
     }
     default:
       return { triggered: false, gameInfo: scoreLine };

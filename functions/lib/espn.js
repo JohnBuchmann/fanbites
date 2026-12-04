@@ -7,6 +7,7 @@ exports.fetchSummary = fetchSummary;
 const LEAGUE_PATHS = {
     nba: 'basketball/nba',
     nfl: 'football/nfl',
+    nhl: 'hockey/nhl',
 };
 function scoreboardUrl(league) {
     return `https://site.api.espn.com/apis/site/v2/sports/${LEAGUE_PATHS[league]}/scoreboard`;

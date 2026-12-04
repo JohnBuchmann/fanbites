@@ -26,6 +26,7 @@ const TRIGGER_TYPES_BY_LEAGUE: Record<LeagueId, ReadonlySet<TriggerType>> = {
     "tip_off_win",
     "team_blocks",
     "quarter_missed_ft",
+    "quarter_buzzer_beater",
   ]),
   nfl: new Set([
     "win",
@@ -43,6 +44,20 @@ const TRIGGER_TYPES_BY_LEAGUE: Record<LeagueId, ReadonlySet<TriggerType>> = {
     "first_drive_score",
     "fourth_down_stop",
     "red_zone_stop",
+  ]),
+  nhl: new Set([
+    "win",
+    "score_threshold",
+    "opponent_score_under",
+    "team_goals",
+    "empty_net_goal",
+    "same_period_goals",
+    "first_goal",
+    "penalty_kill",
+    "period_goal",
+    "power_play_goal",
+    "shutout_win",
+    "special_game",
   ]),
 };
 

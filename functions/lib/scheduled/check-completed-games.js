@@ -30,6 +30,12 @@ const NEEDS_SUMMARY = new Set([
     "first_drive_score",
     "fourth_down_stop",
     "red_zone_stop",
+    "first_goal",
+    "period_goal",
+    "same_period_goals",
+    "empty_net_goal",
+    "power_play_goal",
+    "penalty_kill",
 ]);
 async function notify(triggeredPromo, rule, team) {
     await (0, messaging_1.getMessaging)().send({

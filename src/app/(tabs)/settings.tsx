@@ -61,8 +61,10 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
-      <ScrollView contentContainerClassName="gap-5 px-4 pb-8 pt-2">
+      <View className="border-b border-border px-4 py-3">
         <Text className="text-2xl font-bold text-white">Settings</Text>
+      </View>
+      <ScrollView contentContainerClassName="gap-5 px-4 pb-8 pt-4">
 
         <View className="gap-3">
           <SectionHeader title="My teams" />

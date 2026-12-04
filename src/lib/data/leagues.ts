@@ -1,4 +1,4 @@
-export type LeagueId = "nba" | "nfl";
+export type LeagueId = "nba" | "nfl" | "nhl";
 
 export interface League {
   id: LeagueId;
@@ -10,6 +10,7 @@ export interface League {
 export const LEAGUES: League[] = [
   { id: "nba", name: "NBA", abbreviation: "NBA", icon: "🏀" },
   { id: "nfl", name: "NFL", abbreviation: "NFL", icon: "🏈" },
+  { id: "nhl", name: "NHL", abbreviation: "NHL", icon: "🏒" },
 ];
 
 export function getLeague(id: LeagueId): League | undefined {

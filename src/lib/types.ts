@@ -26,6 +26,7 @@ export type TriggerType =
   | "tip_off_win"
   | "team_blocks"
   | "quarter_missed_ft"
+  | "quarter_buzzer_beater"
   // NFL
   | "team_touchdowns"
   | "team_passing_td"
@@ -37,7 +38,17 @@ export type TriggerType =
   | "third_quarter_score"
   | "first_drive_score"
   | "fourth_down_stop"
-  | "red_zone_stop";
+  | "red_zone_stop"
+  // NHL
+  | "team_goals"
+  | "empty_net_goal"
+  | "same_period_goals"
+  | "first_goal"
+  | "penalty_kill"
+  | "period_goal"
+  | "power_play_goal"
+  | "shutout_win"
+  | "special_game";
 
 export type RewardImageKey =
   | "antojitos"
@@ -53,6 +64,16 @@ export type RewardImageKey =
   | "hotdog"
   | "cheese-curds"
   | "sub"
+  | "biscuit"
+  | "breakfast-sandwich"
+  | "burrito"
+  | "chili"
+  | "rotisserie"
+  | "sandwich"
+  | "sizzli"
+  | "soda"
+  | "waffle-fries"
+  | "wings"
   | "generic";
 
 export interface MarketRegion {
