@@ -15,7 +15,8 @@ export default function RewardsScreen() {
   const selectedTeamIds = useAppStore((s) => s.selectedTeamIds);
   const teams = useTeams();
   const { rulesById, rulesByTeam } = usePromoRules();
-  const { active: activeRewards, history } = useTriggeredPromos(selectedTeamIds);
+  const { active: activeRewards, history } =
+    useTriggeredPromos(selectedTeamIds);
   const teamById = new Map(teams.map((t) => [t.id, t]));
 
   return (
@@ -42,16 +43,10 @@ export default function RewardsScreen() {
             ))
           )}
         </View>
-
-        <View className="gap-3">
-          <SectionHeader title="My teams" />
-          {selectedTeamIds.length === 0 ? (
-            <EmptyState
-              title="No teams selected"
-              message="Pick a team from Settings to start tracking its food promos."
-            />
-          ) : (
-            selectedTeamIds.map((teamId) => {
+        {selectedTeamIds.length === 0 && (
+          <View className="gap-3">
+            <SectionHeader title="My teams" />
+            {selectedTeamIds.map((teamId) => {
               const team = teamById.get(teamId);
               if (!team) return null;
               const rule = rulesByTeam.get(teamId);
@@ -86,9 +81,9 @@ export default function RewardsScreen() {
                   ) : null}
                 </Card>
               );
-            })
-          )}
-        </View>
+            })}
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );

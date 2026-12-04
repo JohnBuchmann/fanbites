@@ -28,8 +28,11 @@ export default function OnboardingScreen() {
         <View className="flex-row items-start justify-between">
           <View className="gap-1">
             <Text className="text-2xl font-bold text-white">FanBites</Text>
-            <Text className="text-sm text-muted">
-              Get alerted when your team earns you free food.
+            <Text className="text-base">
+              Pick your local teams below — each has its own restaurant deal.
+              When one wins or hits a scoring milestone in a real game,
+              you score free food — we&apos;ll send a push notification
+              when you&apos;re ready to claim.
             </Text>
           </View>
           <Pressable

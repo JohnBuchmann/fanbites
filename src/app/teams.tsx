@@ -23,12 +23,21 @@ export default function TeamsScreen() {
       <View className="gap-4 px-4 pb-3 pt-2">
         <View className="flex-row items-start justify-between">
           <View className="gap-1">
-            <Text className="text-2xl font-bold text-white">Choose teams</Text>
-            <Text className="text-sm text-muted">
-              {isPro
-                ? "Track unlimited teams with Pro."
-                : `Free tier: ${FREE_TEAM_LIMIT} team — go Pro for unlimited.`}
+            <Text className="text-2xl font-bold text-white">
+              Pick your teams
             </Text>
+            {!isPro && (
+              <Text className="text-base text-muted">
+                {`Free tier: ${FREE_TEAM_LIMIT} team — `}
+                <Text
+                  onPress={() => router.push("/paywall")}
+                  className="font-semibold text-primary underline"
+                >
+                  go Pro for unlimited
+                </Text>
+                .
+              </Text>
+            )}
           </View>
           <Pressable onPress={handleClose} hitSlop={12}>
             <Text className="text-base font-semibold text-muted">Close</Text>

@@ -2,51 +2,48 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.checkCompletedGames = void 0;
 exports.runCompletedGamesCheck = runCompletedGamesCheck;
-const scheduler_1 = require("firebase-functions/v2/scheduler");
 const messaging_1 = require("firebase-admin/messaging");
 const firebase_functions_1 = require("firebase-functions");
+const scheduler_1 = require("firebase-functions/v2/scheduler");
 const espn_1 = require("../espn");
 const evaluate_1 = require("../evaluate");
 const firestore_1 = require("../firestore");
 const time_1 = require("../time");
 const NEEDS_SUMMARY = new Set([
-    'consecutive_missed_ft',
-    'three_pointers',
-    'scoring_run',
-    'quarter_made_ft',
-    'team_dunks',
-    'quarter_outscore',
-    'tip_off_win',
-    'team_blocks',
-    'quarter_missed_ft',
-    'team_touchdowns',
-    'team_passing_td',
-    'team_sacks',
-    'team_interceptions',
-    'team_made_fg',
-    'opponent_missed_fg',
-    'long_field_goal',
-    'third_quarter_score',
-    'first_drive_score',
-    'fourth_down_stop',
-    'red_zone_stop',
+    "consecutive_missed_ft",
+    "three_pointers",
+    "scoring_run",
+    "quarter_made_ft",
+    "team_dunks",
+    "quarter_outscore",
+    "tip_off_win",
+    "team_blocks",
+    "quarter_missed_ft",
+    "team_touchdowns",
+    "team_passing_td",
+    "team_sacks",
+    "team_interceptions",
+    "team_made_fg",
+    "opponent_missed_fg",
+    "long_field_goal",
+    "third_quarter_score",
+    "first_drive_score",
+    "fourth_down_stop",
+    "red_zone_stop",
 ]);
-function topicFor(teamId) {
-    return teamId; // e.g. 'nba_76ers'
-}
 async function notify(triggeredPromo, rule, team) {
     await (0, messaging_1.getMessaging)().send({
         notification: {
-            title: `${team.city} ${team.name} triggered a reward!`,
-            body: `${rule.reward} at ${rule.restaurant} — ${rule.claimDeadline}`,
+            title: `Free food! The ${team.name} just earned you a reward`,
+            body: `${rule.reward} at ${rule.restaurant} — claim by ${rule.claimDeadline}`,
         },
         android: {
             notification: {
-                channelId: 'default',
+                channelId: "default",
             },
         },
         data: { dealId: triggeredPromo.id, teamId: team.id },
-        topic: topicFor(team.id),
+        topic: team.id,
     });
 }
 /**
@@ -57,7 +54,10 @@ async function runCompletedGamesCheck() {
     const [teams, rules] = await Promise.all([(0, firestore_1.getTeams)(), (0, firestore_1.getActiveRules)()]);
     const rulesByTeam = new Map();
     for (const rule of rules) {
-        rulesByTeam.set(rule.teamId, [...(rulesByTeam.get(rule.teamId) ?? []), rule]);
+        rulesByTeam.set(rule.teamId, [
+            ...(rulesByTeam.get(rule.teamId) ?? []),
+            rule,
+        ]);
     }
     const teamByLeagueAndEspnId = new Map(teams.map((t) => [`${t.league}:${t.espnId}`, t]));
     const now = new Date();
@@ -78,7 +78,7 @@ async function runCompletedGamesCheck() {
         if (!(0, evaluate_1.isGameFinal)(event))
             continue;
         for (const competitor of event.competitions[0]?.competitors ?? []) {
-            const team = teamByLeagueAndEspnId.get(`${league}:${competitor.team?.id ?? ''}`);
+            const team = teamByLeagueAndEspnId.get(`${league}:${competitor.team?.id ?? ""}`);
             if (!team)
                 continue;
             const teamRules = (rulesByTeam.get(team.id) ?? []).filter((rule) => (0, evaluate_1.matcheTeamAndVenue)(event, team.espnId, rule.venue));
@@ -114,13 +114,16 @@ async function runCompletedGamesCheck() {
                     await notify(triggeredPromo, rule, team);
                 }
                 catch (err) {
-                    firebase_functions_1.logger.error('FCM send failed', { dealId: triggeredPromo.id, err });
+                    firebase_functions_1.logger.error("FCM send failed", { dealId: triggeredPromo.id, err });
                 }
                 fired += 1;
-                firebase_functions_1.logger.info('Deal triggered', { dealId: triggeredPromo.id, teamId: team.id });
+                firebase_functions_1.logger.info("Deal triggered", {
+                    dealId: triggeredPromo.id,
+                    teamId: team.id,
+                });
             }
         }
     }
     firebase_functions_1.logger.info(`Completed games check complete: ${events.length} events scanned, ${fired} deals triggered`);
 }
-exports.checkCompletedGames = (0, scheduler_1.onSchedule)({ schedule: '0 0-2,12-23 * * *', timeZone: 'America/New_York' }, runCompletedGamesCheck);
+exports.checkCompletedGames = (0, scheduler_1.onSchedule)({ schedule: "0 0-2,12-23 * * *", timeZone: "America/New_York" }, runCompletedGamesCheck);

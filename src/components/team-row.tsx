@@ -1,7 +1,6 @@
 import { Switch, Text, View } from "react-native";
 
 import { Card } from "@/components/card";
-import { LeagueBadge } from "@/components/league-badge";
 import { TeamBadge } from "@/components/team-badge";
 import type { PromoRule, Team } from "@/lib/types";
 
@@ -17,11 +16,11 @@ export function TeamRow({ team, selected, onToggle, rule }: TeamRowProps) {
     <Card size="sm" className="flex-row items-center gap-3">
       <View>
         <TeamBadge team={team} />
-        <LeagueBadge
+        {/* <LeagueBadge
           league={team.league}
           size={18}
           className="absolute -bottom-1 -right-1"
-        />
+        /> */}
       </View>
       <View className="flex-1 gap-0.5">
         <Text className="text-base font-semibold text-white">

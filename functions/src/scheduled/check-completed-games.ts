@@ -1,6 +1,6 @@
-import { onSchedule } from 'firebase-functions/v2/scheduler';
-import { getMessaging } from 'firebase-admin/messaging';
-import { logger } from 'firebase-functions';
+import { getMessaging } from "firebase-admin/messaging";
+import { logger } from "firebase-functions";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 
 import {
   espnDate,
@@ -8,52 +8,52 @@ import {
   fetchSummary,
   gameEndedAt,
   type EspnEvent,
-} from '../espn';
-import { evaluateRule, isGameFinal, matcheTeamAndVenue } from '../evaluate';
-import { getActiveRules, getTeams, saveTriggeredPromo } from '../firestore';
-import { computeClaimBy, marketTimeZone } from '../time';
-import type { LeagueId, TriggeredPromo, PromoRule, Team } from '../types';
+} from "../espn";
+import { evaluateRule, isGameFinal, matcheTeamAndVenue } from "../evaluate";
+import { getActiveRules, getTeams, saveTriggeredPromo } from "../firestore";
+import { computeClaimBy, marketTimeZone } from "../time";
+import type { LeagueId, PromoRule, Team, TriggeredPromo } from "../types";
 
 const NEEDS_SUMMARY = new Set([
-  'consecutive_missed_ft',
-  'three_pointers',
-  'scoring_run',
-  'quarter_made_ft',
-  'team_dunks',
-  'quarter_outscore',
-  'tip_off_win',
-  'team_blocks',
-  'quarter_missed_ft',
-  'team_touchdowns',
-  'team_passing_td',
-  'team_sacks',
-  'team_interceptions',
-  'team_made_fg',
-  'opponent_missed_fg',
-  'long_field_goal',
-  'third_quarter_score',
-  'first_drive_score',
-  'fourth_down_stop',
-  'red_zone_stop',
+  "consecutive_missed_ft",
+  "three_pointers",
+  "scoring_run",
+  "quarter_made_ft",
+  "team_dunks",
+  "quarter_outscore",
+  "tip_off_win",
+  "team_blocks",
+  "quarter_missed_ft",
+  "team_touchdowns",
+  "team_passing_td",
+  "team_sacks",
+  "team_interceptions",
+  "team_made_fg",
+  "opponent_missed_fg",
+  "long_field_goal",
+  "third_quarter_score",
+  "first_drive_score",
+  "fourth_down_stop",
+  "red_zone_stop",
 ]);
 
-function topicFor(teamId: string) {
-  return teamId; // e.g. 'nba_76ers'
-}
-
-async function notify(triggeredPromo: TriggeredPromo, rule: PromoRule, team: Team) {
+async function notify(
+  triggeredPromo: TriggeredPromo,
+  rule: PromoRule,
+  team: Team,
+) {
   await getMessaging().send({
     notification: {
-      title: `${team.city} ${team.name} triggered a reward!`,
-      body: `${rule.reward} at ${rule.restaurant} — ${rule.claimDeadline}`,
+      title: `Free food! The ${team.name} just earned you a reward`,
+      body: `${rule.reward} at ${rule.restaurant} — claim by ${rule.claimDeadline}`,
     },
     android: {
       notification: {
-        channelId: 'default',
+        channelId: "default",
       },
     },
     data: { dealId: triggeredPromo.id, teamId: team.id },
-    topic: topicFor(team.id),
+    topic: team.id,
   });
 }
 
@@ -65,7 +65,10 @@ export async function runCompletedGamesCheck(): Promise<void> {
   const [teams, rules] = await Promise.all([getTeams(), getActiveRules()]);
   const rulesByTeam = new Map<string, PromoRule[]>();
   for (const rule of rules) {
-    rulesByTeam.set(rule.teamId, [...(rulesByTeam.get(rule.teamId) ?? []), rule]);
+    rulesByTeam.set(rule.teamId, [
+      ...(rulesByTeam.get(rule.teamId) ?? []),
+      rule,
+    ]);
   }
   const teamByLeagueAndEspnId = new Map(
     teams.map((t) => [`${t.league}:${t.espnId}`, t]),
@@ -73,7 +76,7 @@ export async function runCompletedGamesCheck(): Promise<void> {
 
   const now = new Date();
   const DAY_MS = 24 * 60 * 60 * 1000;
-const dates = [espnDate(now), espnDate(new Date(now.getTime() - DAY_MS))];
+  const dates = [espnDate(now), espnDate(new Date(now.getTime() - DAY_MS))];
   const leagues = [...new Set(teams.map((t) => t.league))];
   const events: { league: LeagueId; event: EspnEvent }[] = [];
   for (const league of leagues) {
@@ -90,7 +93,7 @@ const dates = [espnDate(now), espnDate(new Date(now.getTime() - DAY_MS))];
     if (!isGameFinal(event)) continue;
     for (const competitor of event.competitions[0]?.competitors ?? []) {
       const team = teamByLeagueAndEspnId.get(
-        `${league}:${competitor.team?.id ?? ''}`,
+        `${league}:${competitor.team?.id ?? ""}`,
       );
       if (!team) continue;
       const teamRules = (rulesByTeam.get(team.id) ?? []).filter((rule) =>
@@ -114,39 +117,44 @@ const dates = [espnDate(now), espnDate(new Date(now.getTime() - DAY_MS))];
       const endedAt = (summary && gameEndedAt(summary)) ?? now;
 
       for (const rule of teamRules) {
-      const result = evaluateRule(rule, event, team.espnId, summary);
-      if (!result.triggered) continue;
+        const result = evaluateRule(rule, event, team.espnId, summary);
+        if (!result.triggered) continue;
 
-      const triggeredAt = new Date(event.date);
-      const triggeredPromo: TriggeredPromo = {
-        id: `${event.id}_${rule.id}`,
-        ruleId: rule.id,
-        teamId: team.id,
-        gameInfo: result.gameInfo,
-        triggeredAt: triggeredAt.toISOString(),
-        claimBy: computeClaimBy(
-          triggeredAt,
-          rule.claim,
-          endedAt,
-          marketTimeZone(rule.market?.regions),
-        ).toISOString(),
-      };
-      const created = await saveTriggeredPromo(triggeredPromo);
-      if (!created) continue;
-      try {
-        await notify(triggeredPromo, rule, team);
-      } catch (err) {
-        logger.error('FCM send failed', { dealId: triggeredPromo.id, err });
-      }
-      fired += 1;
-      logger.info('Deal triggered', { dealId: triggeredPromo.id, teamId: team.id });
+        const triggeredAt = new Date(event.date);
+        const triggeredPromo: TriggeredPromo = {
+          id: `${event.id}_${rule.id}`,
+          ruleId: rule.id,
+          teamId: team.id,
+          gameInfo: result.gameInfo,
+          triggeredAt: triggeredAt.toISOString(),
+          claimBy: computeClaimBy(
+            triggeredAt,
+            rule.claim,
+            endedAt,
+            marketTimeZone(rule.market?.regions),
+          ).toISOString(),
+        };
+        const created = await saveTriggeredPromo(triggeredPromo);
+        if (!created) continue;
+        try {
+          await notify(triggeredPromo, rule, team);
+        } catch (err) {
+          logger.error("FCM send failed", { dealId: triggeredPromo.id, err });
+        }
+        fired += 1;
+        logger.info("Deal triggered", {
+          dealId: triggeredPromo.id,
+          teamId: team.id,
+        });
       }
     }
   }
-  logger.info(`Completed games check complete: ${events.length} events scanned, ${fired} deals triggered`);
+  logger.info(
+    `Completed games check complete: ${events.length} events scanned, ${fired} deals triggered`,
+  );
 }
 
 export const checkCompletedGames = onSchedule(
-  { schedule: '0 0-2,12-23 * * *', timeZone: 'America/New_York' },
+  { schedule: "0 0-2,12-23 * * *", timeZone: "America/New_York" },
   runCompletedGamesCheck,
 );

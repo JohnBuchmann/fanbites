@@ -14,7 +14,7 @@ export async function requestNotificationPermission(): Promise<boolean> {
     if (Platform.OS === "android") {
       await notifications.setNotificationChannelAsync("default", {
         name: "FanBites alerts",
-        importance: notifications.AndroidImportance.DEFAULT,
+        importance: notifications.AndroidImportance.HIGH,
       });
     }
     const existing = await notifications.getPermissionsAsync();
@@ -75,6 +75,29 @@ export function syncNotificationSubscriptions(
       mod.unsubscribeFromTopic(messaging, topic).catch(() => {});
     }
   }
+}
+
+/**
+ * Displays FCM notifications that arrive while the app is in the foreground.
+ * Returns an unsubscribe function.
+ */
+export function subscribeToForegroundNotifications(): () => void {
+  const mod = getMessagingModule();
+  const messaging = mod.getMessaging();
+  return mod.onMessage(messaging, (remoteMessage) => {
+    import("expo-notifications")
+      .then((notifications) =>
+        notifications.scheduleNotificationAsync({
+          content: {
+            title: remoteMessage.notification?.title ?? "FanBites",
+            body: remoteMessage.notification?.body ?? undefined,
+            data: remoteMessage.data ?? {},
+          },
+          trigger: null,
+        }),
+      )
+      .catch(() => {});
+  });
 }
 
 /** Route a tapped push notification to the deal detail screen. */

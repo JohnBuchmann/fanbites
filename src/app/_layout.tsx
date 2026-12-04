@@ -1,12 +1,16 @@
-import '@/global.css';
+import "@/global.css";
 
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { DarkTheme, Stack, ThemeProvider } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from "react";
 
-import { getMessagingModule } from '@/lib/firebase';
-import { handleNotificationOpen, syncNotificationSubscriptions } from '@/lib/notifications';
-import { useAppStore } from '@/store/app-store';
+import { getMessagingModule } from "@/lib/firebase";
+import {
+  handleNotificationOpen,
+  subscribeToForegroundNotifications,
+  syncNotificationSubscriptions,
+} from "@/lib/notifications";
+import { useAppStore } from "@/store/app-store";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -26,7 +30,11 @@ export default function RootLayout() {
   // Keep FCM topic subscriptions in sync with team/pro state.
   useEffect(() => {
     if (hasHydrated) {
-      syncNotificationSubscriptions(selectedTeamIds, isPro, morningRemindersEnabled);
+      syncNotificationSubscriptions(
+        selectedTeamIds,
+        isPro,
+        morningRemindersEnabled,
+      );
     }
   }, [hasHydrated, selectedTeamIds, isPro, morningRemindersEnabled]);
 
@@ -37,7 +45,15 @@ export default function RootLayout() {
     const messaging = mod.getMessaging();
 
     mod.getInitialNotification(messaging).then(handleNotificationOpen);
-    return mod.onNotificationOpenedApp(messaging, handleNotificationOpen);
+    const unsubscribeOpened = mod.onNotificationOpenedApp(
+      messaging,
+      handleNotificationOpen,
+    );
+    const unsubscribeForeground = subscribeToForegroundNotifications();
+    return () => {
+      unsubscribeOpened();
+      unsubscribeForeground();
+    };
   }, [hasHydrated]);
 
   if (!hasHydrated) {
@@ -49,17 +65,21 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: '#121212' },
-        }}>
+          contentStyle: { backgroundColor: "#121212" },
+        }}
+      >
         <Stack.Protected guard={!hasCompletedOnboarding} redirectTo="/">
           <Stack.Screen name="onboarding" />
         </Stack.Protected>
-        <Stack.Protected guard={hasCompletedOnboarding} redirectTo="/onboarding">
+        <Stack.Protected
+          guard={hasCompletedOnboarding}
+          redirectTo="/onboarding"
+        >
           <Stack.Screen name="(tabs)" />
         </Stack.Protected>
-        <Stack.Screen name="teams" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="deal/[id]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="teams" options={{ presentation: "modal" }} />
+        <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
+        <Stack.Screen name="deal/[id]" options={{ presentation: "modal" }} />
       </Stack>
     </ThemeProvider>
   );
