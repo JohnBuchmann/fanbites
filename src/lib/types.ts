@@ -3,13 +3,14 @@ import { LeagueId } from "./data/leagues";
 export interface Team {
   id: string;
   name: string;
-  /** Common nickname/alternate name used for search, e.g. "Sixers". */
   alternateName?: string;
   city: string;
   abbreviation: string;
   league: LeagueId;
   espnId: string;
   colors: { primary: string; secondary: string };
+  /** Metro market used to group teams for the "local market" picker, e.g. "Philadelphia". */
+  market: string;
   marketNote: string;
 }
 

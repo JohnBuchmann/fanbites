@@ -529,23 +529,24 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     id: "rule_spurs_taco_palenque",
     market: { regions: ["TX"] },
     status: "active",
-    seasonTypes: ["playoffs"],
+    seasonTypes: ["playoffs", "cup_knockout"],
     teamId: "nba_spurs",
     restaurant: "Taco Palenque",
     reward: "Free Breakfast Taco",
     rewardImage: "breakfast-taco",
-    triggerDescription: "San Antonio Spurs win a playoff game",
+    triggerDescription:
+      "San Antonio Spurs win a playoff or NBA Cup knockout game",
     triggerType: "win",
     triggerValue: 1,
     venue: "any",
     claim: { nextDay: true, hour: 9, minute: 0, skipSunday: false },
     claimDeadline:
-      "Redeem between 6:00 AM and 9:00 AM the morning after a Spurs playoff win",
+      "Redeem between 6:00 AM and 9:00 AM the morning after a Spurs playoff or NBA Cup knockout win",
     redemptionNote:
       "Use promo code SPURSWIN in the Taco Palenque app or present it in-restaurant.",
     claimMethod: "in-store",
     finePrint:
-      "Valid at all Taco Palenque locations from 6:00 AM to 9:00 AM the day after a playoff victory.",
+      "Valid at all Taco Palenque locations from 6:00 AM to 9:00 AM the day after a Spurs playoff or NBA Cup knockout victory (quarterfinals, semifinals, or final).",
     sourceUrl:
       "https://www.nba.com/spurs/news/san-antonio-spurs-and-taco-palenque-to-give-away-free-tacos-after-every-team-win",
     season: "2025-26",
@@ -555,7 +556,7 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     id: "rule_bulls_hotdog",
     market: { regions: ["IL", "IN"] },
     status: "active",
-    seasonTypes: ["regular"],
+    seasonTypes: ["preseason", "regular"],
     teamId: "nba_bulls",
     restaurant: "Portillo's",
     reward: "Free Regular Chicago-Style Hot Dog or Garden Dog",

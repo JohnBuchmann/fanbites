@@ -19,6 +19,7 @@ function makeEvent(over: Partial<EspnEvent> = {}): EspnEvent {
   return {
     id: '401',
     date: '2026-01-10T00:00Z',
+    season: { type: 2, slug: 'regular-season' },
     status: { type: { completed: true, state: 'post' } },
     competitions: [
       {
@@ -66,6 +67,60 @@ describe('isGameFinal / matcheTeamAndVenue', () => {
     expect(matcheTeamAndVenue(event, PHI, 'away')).toBe(false);
     expect(matcheTeamAndVenue(event, BOS, 'home')).toBe(false);
     expect(matcheTeamAndVenue(event, '99', 'any')).toBe(false);
+  });
+});
+
+describe('evaluateRule season eligibility', () => {
+  const rule = makeRule({ seasonTypes: ['playoffs', 'cup_knockout'] });
+
+  function cupEvent(headline: string): EspnEvent {
+    const event = makeEvent();
+    event.competitions[0].notes = [{ type: 'event', headline }];
+    return event;
+  }
+
+  it.each(['NBA Cup - Quarterfinals', 'NBA Cup - Semifinals', 'NBA Cup Championship', 'NBA Cup - Final'])(
+    'allows %s',
+    (headline) => {
+      expect(evaluateRule(rule, cupEvent(headline), PHI).triggered).toBe(true);
+    },
+  );
+
+  it.each(['NBA Cup - Group Play', 'NBA Cup', 'Conference Semifinals'])(
+    'rejects non-knockout metadata: %s',
+    (headline) => {
+      expect(evaluateRule(rule, cupEvent(headline), PHI).triggered).toBe(false);
+    },
+  );
+
+  it('rejects ordinary regular-season wins', () => {
+    expect(evaluateRule(rule, makeEvent(), PHI).triggered).toBe(false);
+  });
+
+  it('allows playoffs but not for regular-season-only rules', () => {
+    const event = makeEvent({ season: { type: 3, slug: 'post-season' } });
+    expect(evaluateRule(rule, event, PHI).triggered).toBe(true);
+    expect(evaluateRule(makeRule(), event, PHI).triggered).toBe(false);
+  });
+
+  it('keeps regular-season eligibility for Cup games', () => {
+    expect(evaluateRule(makeRule(), cupEvent('NBA Cup - Quarterfinals'), PHI).triggered).toBe(true);
+    expect(evaluateRule(makeRule(), cupEvent('NBA Cup - Group Play'), PHI).triggered).toBe(true);
+  });
+
+  it('allows preseason only when configured', () => {
+    const event = makeEvent({ season: { type: 1, slug: 'pre-season' } });
+    expect(evaluateRule(makeRule({ seasonTypes: ['preseason', 'regular'] }), event, PHI).triggered).toBe(true);
+    expect(evaluateRule(makeRule(), event, PHI).triggered).toBe(false);
+  });
+
+  it('rejects missing or unknown season metadata', () => {
+    expect(evaluateRule(rule, makeEvent({ season: undefined }), PHI).triggered).toBe(false);
+    expect(evaluateRule(makeRule(), makeEvent({ season: { type: 99 } }), PHI).triggered).toBe(false);
+  });
+
+  it('still requires the trigger to be satisfied', () => {
+    expect(evaluateRule(rule, cupEvent('NBA Cup Championship'), BOS).triggered).toBe(false);
   });
 });
 

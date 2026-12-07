@@ -12,7 +12,7 @@ interface AppState {
   claimedDealIds: string[];
   isPro: boolean;
   hasRequestedNotifications: boolean;
-  zipCode: string;
+  selectedMarket: string | null;
   _hasHydrated: boolean;
   setHasHydrated: (hydrated: boolean) => void;
   toggleTeam: (teamId: string) => void;
@@ -21,7 +21,7 @@ interface AppState {
   markClaimed: (dealId: string) => void;
   setPro: (isPro: boolean) => void;
   setHasRequestedNotifications: (requested: boolean) => void;
-  setZipCode: (zip: string) => void;
+  setSelectedMarket: (market: string | null) => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -33,7 +33,7 @@ export const useAppStore = create<AppState>()(
       claimedDealIds: [],
       isPro: false,
       hasRequestedNotifications: false,
-      zipCode: "",
+      selectedMarket: null,
       _hasHydrated: false,
       setHasHydrated: (hydrated) => set({ _hasHydrated: hydrated }),
       toggleTeam: (teamId) =>
@@ -60,7 +60,7 @@ export const useAppStore = create<AppState>()(
       setPro: (isPro) => set({ isPro }),
       setHasRequestedNotifications: (requested) =>
         set({ hasRequestedNotifications: requested }),
-      setZipCode: (zip) => set({ zipCode: zip }),
+      setSelectedMarket: (market) => set({ selectedMarket: market }),
     }),
     {
       name: "fanbites-storage",
@@ -72,7 +72,7 @@ export const useAppStore = create<AppState>()(
         claimedDealIds: state.claimedDealIds,
         isPro: state.isPro,
         hasRequestedNotifications: state.hasRequestedNotifications,
-        zipCode: state.zipCode,
+        selectedMarket: state.selectedMarket,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);

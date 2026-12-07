@@ -248,7 +248,9 @@ function getThreePointersMade(
 // ---------- NHL helpers ----------
 
 /** All goal plays in an NHL summary (flat plays or scoringPlays). */
-function getNhlGoals(summary: EspnSummary): { teamId?: string; text: string; period?: number }[] {
+function getNhlGoals(
+  summary: EspnSummary,
+): { teamId?: string; text: string; period?: number }[] {
   const out: { teamId?: string; text: string; period?: number }[] = [];
   for (const play of summary.plays ?? []) {
     const text = `${play.type?.text ?? ""} ${play.text ?? ""}`;
@@ -273,6 +275,23 @@ function countNhlPenalties(summary: EspnSummary, espnTeamId: string): number {
   }).length;
 }
 
+// Checks if the event matches the rule's season types
+function matchesSeasonType(rule: PromoRule, event: EspnEvent): boolean {
+  const seasonType = (
+    { 1: "preseason", 2: "regular", 3: "playoffs" } as Record<number, string>
+  )[event.season?.type ?? 0];
+  if (seasonType && rule.seasonTypes.includes(seasonType)) return true;
+  return (
+    rule.teamId.startsWith("nba_") &&
+    rule.seasonTypes.includes("cup_knockout") &&
+    (event.competitions[0]?.notes ?? []).some(({ headline }) =>
+      /^NBA Cup\s*(?:-\s*)?(?:Quarterfinals|Semifinals|Championship|Finals?)$/i.test(
+        headline?.trim() ?? "",
+      ),
+    )
+  );
+}
+
 // Evaluates a promo rule against an ESPN game event and optional summary.
 export function evaluateRule(
   rule: PromoRule,
@@ -293,6 +312,10 @@ export function evaluateRule(
       .split(" ")
       .pop() ?? "Opp";
   const scoreLine = `${teamName} ${getNumericScore(ours)} — ${oppName} ${getNumericScore(theirs)}`;
+
+  if (!matchesSeasonType(rule, event)) {
+    return { triggered: false, gameInfo: scoreLine };
+  }
 
   switch (rule.triggerType) {
     case "win": {

@@ -13,14 +13,14 @@ export function EmptyState({ title, message, image }: EmptyStateProps) {
         <Image
           source={image}
           className="mb-2"
-          style={[{ width: 224, height: 126, opacity: 0.6 }]}
+          style={[{ width: 224, height: 126, opacity: 0.5 }]}
           resizeMode="contain"
         />
       ) : null}
-      <Text className="text-center text-base font-semibold text-white">
+      <Text className="text-center text-lg font-semibold text-white">
         {title}
       </Text>
-      <Text className="text-center text-sm text-muted">{message}</Text>
+      <Text className="text-center text-base text-muted">{message}</Text>
     </View>
   );
 }

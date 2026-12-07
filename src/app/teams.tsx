@@ -24,7 +24,7 @@ export default function TeamsScreen() {
         <View className="flex-row items-start justify-between">
           <View className="gap-1">
             <Text className="text-2xl font-bold text-white">
-              Pick your teams
+              Pick your local teams
             </Text>
             {!isPro && (
               <Text className="text-base text-muted">

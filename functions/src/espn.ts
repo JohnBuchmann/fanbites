@@ -27,8 +27,13 @@ export interface EspnEvent {
   name?: string;
   shortName?: string;
   date: string;
+  season?: { type?: number; slug?: string };
   status: { type: { completed: boolean; state: string; description?: string } };
-  competitions: [{ competitors: EspnCompetitor[]; status?: { type?: { completed?: boolean } } }];
+  competitions: [{
+    competitors: EspnCompetitor[];
+    status?: { type?: { completed?: boolean } };
+    notes?: { type?: string; headline?: string }[];
+  }];
 }
 
 export interface EspnScoreboard {

@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import {
   Alert,
+  Modal,
   Pressable,
   SectionList,
   Text,
@@ -13,7 +14,6 @@ import { TeamRow } from "@/components/team-row";
 import { usePromoRules } from "@/hooks/use-promo-rules";
 import { useTeams } from "@/hooks/use-teams";
 import { LEAGUES, type LeagueId } from "@/lib/data/leagues";
-import { REGION_NAMES, regionForPostal } from "@/lib/data/regions";
 import type { Team } from "@/lib/types";
 import {
   FREE_TEAM_LIMIT,
@@ -29,30 +29,33 @@ interface Section {
 export function TeamPicker() {
   const [query, setQuery] = useState("");
   const [leagueFilter, setLeagueFilter] = useState<LeagueId | "all">("all");
+  const [marketPickerOpen, setMarketPickerOpen] = useState(false);
   const teams = useTeams();
-  const { rules, rulesByTeam } = usePromoRules();
+  const { rulesByTeam } = usePromoRules();
   const selectedTeamIds = useAppStore((s) => s.selectedTeamIds);
   const toggleTeam = useAppStore((s) => s.toggleTeam);
   const isPro = useAppStore((s) => s.isPro);
-  const zipCode = useAppStore((s) => s.zipCode);
-  const setZipCode = useAppStore((s) => s.setZipCode);
+  const selectedMarket = useAppStore((s) => s.selectedMarket);
+  const setSelectedMarket = useAppStore((s) => s.setSelectedMarket);
 
-  const region = regionForPostal(zipCode);
-
-  const localTeamIds = useMemo(() => {
-    if (!region) return null;
-    const ids = new Set<string>();
-    for (const rule of rules) {
-      if (rule.market?.regions?.includes(region)) ids.add(rule.teamId);
-    }
-    return ids;
-  }, [region, rules]);
+  const markets = useMemo(
+    () =>
+      [
+        ...new Set(
+          teams.map((t) => t.market).filter((m): m is string => !!m),
+        ),
+      ].sort(),
+    [teams],
+  );
 
   const filteredTeams = useMemo(() => {
+    const byMarket = selectedMarket
+      ? teams.filter((t) => t.market === selectedMarket)
+      : teams;
     const byLeague =
       leagueFilter === "all"
-        ? teams
-        : teams.filter((t) => t.league === leagueFilter);
+        ? byMarket
+        : byMarket.filter((t) => t.league === leagueFilter);
     const q = query.trim().toLowerCase();
     if (!q) return byLeague;
     return byLeague.filter(
@@ -62,28 +65,14 @@ export function TeamPicker() {
         t.city.toLowerCase().includes(q) ||
         t.abbreviation.toLowerCase().includes(q),
     );
-  }, [query, teams, leagueFilter]);
+  }, [query, teams, leagueFilter, selectedMarket]);
 
   const sections = useMemo<Section[]>(() => {
-    const near = localTeamIds
-      ? filteredTeams.filter((t) => localTeamIds.has(t.id))
-      : [];
-    const rest = localTeamIds
-      ? filteredTeams.filter((t) => !localTeamIds.has(t.id))
-      : filteredTeams;
-    const leagueSections = LEAGUES.map((league) => ({
+    return LEAGUES.map((league) => ({
       title: leagueFilter === "all" ? league.name : "",
-      data: rest.filter((t) => t.league === league.id),
+      data: filteredTeams.filter((t) => t.league === league.id),
     })).filter((section) => section.data.length > 0);
-    if (near.length === 0) return leagueSections;
-    return [
-      {
-        title: `Teams near you — ${REGION_NAMES[region!] ?? region}`,
-        data: near,
-      },
-      ...leagueSections,
-    ];
-  }, [localTeamIds, filteredTeams, region, leagueFilter]);
+  }, [filteredTeams, leagueFilter]);
 
   const handleToggle = (teamId: string) => {
     const alreadySelected = selectedTeamIds.includes(teamId);
@@ -104,9 +93,6 @@ export function TeamPicker() {
     }
     toggleTeam(teamId);
   };
-
-  const noLocalMatches =
-    region !== null && localTeamIds !== null && localTeamIds.size === 0;
 
   return (
     <SectionList
@@ -148,20 +134,66 @@ export function TeamPicker() {
               );
             })}
           </View>
-          <TextInput
-            value={zipCode}
-            onChangeText={setZipCode}
-            placeholder="ZIP/Postal code -- find teams near you"
-            placeholderTextColor="#A1A1AA"
-            autoCapitalize="characters"
-            autoCorrect={false}
-            className="rounded-xl border border-border bg-card px-4 py-3 text-base text-white"
-          />
-          {noLocalMatches ? (
-            <Text className="px-1 text-xs text-muted">
-              No promos found near you — browse all teams below.
+          <Pressable
+            onPress={() => setMarketPickerOpen(true)}
+            className="flex-row items-center justify-between rounded-xl border border-border bg-card px-4 py-3"
+          >
+            <Text
+              className={`text-base ${selectedMarket ? "text-white" : "text-muted"}`}
+            >
+              {selectedMarket ?? "All markets"}
             </Text>
-          ) : null}
+            <Text className="text-xs text-muted">▼</Text>
+          </Pressable>
+          <Modal
+            visible={marketPickerOpen}
+            transparent
+            animationType="fade"
+            onRequestClose={() => setMarketPickerOpen(false)}
+          >
+            <Pressable
+              className="flex-1 justify-center bg-black/60 px-8"
+              onPress={() => setMarketPickerOpen(false)}
+            >
+              <Pressable
+                className="max-h-96 rounded-2xl border border-border bg-card"
+                onPress={(e) => e.stopPropagation()}
+              >
+                <SectionList
+                  sections={[
+                    {
+                      title: "",
+                      data: [null, ...markets] as (string | null)[],
+                    },
+                  ]}
+                  keyExtractor={(m) => m ?? "__all__"}
+                  stickySectionHeadersEnabled={false}
+                  renderItem={({ item: market }) => {
+                    const active = market === selectedMarket;
+                    return (
+                      <Pressable
+                        onPress={() => {
+                          setSelectedMarket(market);
+                          setMarketPickerOpen(false);
+                        }}
+                        className={`px-4 py-3 ${active ? "bg-primary/15" : ""}`}
+                      >
+                        <Text
+                          className={`text-base ${
+                            active
+                              ? "font-semibold text-primary"
+                              : "text-white"
+                          }`}
+                        >
+                          {market ?? "All markets"}
+                        </Text>
+                      </Pressable>
+                    );
+                  }}
+                />
+              </Pressable>
+            </Pressable>
+          </Modal>
           <TextInput
             value={query}
             onChangeText={setQuery}

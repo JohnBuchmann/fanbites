@@ -50,10 +50,11 @@ async function notify(
 ) {
   await getMessaging().send({
     notification: {
-      title: `Free food! The ${team.name} just earned you a reward`,
+      title: `The ${team.name} just earned you a reward`,
       body: `${rule.reward} at ${rule.restaurant} — claim by ${rule.claimDeadline}`,
     },
     android: {
+      priority: "high",
       notification: {
         channelId: "default",
       },
@@ -126,15 +127,15 @@ export async function runCompletedGamesCheck(): Promise<void> {
         const result = evaluateRule(rule, event, team.espnId, summary);
         if (!result.triggered) continue;
 
-        const triggeredAt = new Date(event.date);
+        const gameDate = new Date(event.date);
         const triggeredPromo: TriggeredPromo = {
           id: `${event.id}_${rule.id}`,
           ruleId: rule.id,
           teamId: team.id,
           gameInfo: result.gameInfo,
-          triggeredAt: triggeredAt.toISOString(),
+          triggeredAt: new Date().toISOString(),
           claimBy: computeClaimBy(
-            triggeredAt,
+            gameDate,
             rule.claim,
             endedAt,
             marketTimeZone(rule.market?.regions),
@@ -161,6 +162,6 @@ export async function runCompletedGamesCheck(): Promise<void> {
 }
 
 export const checkCompletedGames = onSchedule(
-  { schedule: "0 0-2,12-23 * * *", timeZone: "America/New_York" },
+  { schedule: "0 0-2,11-23 * * *", timeZone: "America/New_York" },
   runCompletedGamesCheck,
 );

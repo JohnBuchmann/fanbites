@@ -40,10 +40,11 @@ const NEEDS_SUMMARY = new Set([
 async function notify(triggeredPromo, rule, team) {
     await (0, messaging_1.getMessaging)().send({
         notification: {
-            title: `Free food! The ${team.name} just earned you a reward`,
+            title: `The ${team.name} just earned you a reward`,
             body: `${rule.reward} at ${rule.restaurant} — claim by ${rule.claimDeadline}`,
         },
         android: {
+            priority: "high",
             notification: {
                 channelId: "default",
             },
@@ -104,14 +105,14 @@ async function runCompletedGamesCheck() {
                 const result = (0, evaluate_1.evaluateRule)(rule, event, team.espnId, summary);
                 if (!result.triggered)
                     continue;
-                const triggeredAt = new Date(event.date);
+                const gameDate = new Date(event.date);
                 const triggeredPromo = {
                     id: `${event.id}_${rule.id}`,
                     ruleId: rule.id,
                     teamId: team.id,
                     gameInfo: result.gameInfo,
-                    triggeredAt: triggeredAt.toISOString(),
-                    claimBy: (0, time_1.computeClaimBy)(triggeredAt, rule.claim, endedAt, (0, time_1.marketTimeZone)(rule.market?.regions)).toISOString(),
+                    triggeredAt: new Date().toISOString(),
+                    claimBy: (0, time_1.computeClaimBy)(gameDate, rule.claim, endedAt, (0, time_1.marketTimeZone)(rule.market?.regions)).toISOString(),
                 };
                 const created = await (0, firestore_1.saveTriggeredPromo)(triggeredPromo);
                 if (!created)
@@ -132,4 +133,4 @@ async function runCompletedGamesCheck() {
     }
     firebase_functions_1.logger.info(`Completed games check complete: ${events.length} events scanned, ${fired} deals triggered`);
 }
-exports.checkCompletedGames = (0, scheduler_1.onSchedule)({ schedule: "0 0-2,12-23 * * *", timeZone: "America/New_York" }, runCompletedGamesCheck);
+exports.checkCompletedGames = (0, scheduler_1.onSchedule)({ schedule: "0 0-2,11-23 * * *", timeZone: "America/New_York" }, runCompletedGamesCheck);
