@@ -1,7 +1,17 @@
 import { useState } from "react";
-import { Modal, Pressable, Switch, Text, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Switch,
+  Text,
+  View,
+} from "react-native";
 
 import { Card } from "@/components/card";
+import { PromoReportForm } from "@/components/promo-report-form";
 import { RewardImage } from "@/components/reward-image";
 import { TeamBadge } from "@/components/team-badge";
 import { TextButton } from "@/components/text-button";
@@ -29,13 +39,19 @@ function DetailRow({ label, value }: { label: string; value?: string }) {
 
 export function TeamRow({ team, selected, onToggle, rule }: TeamRowProps) {
   const [detailsModalVisible, setDetailsModalVisible] = useState(false);
+  const [reportVisible, setReportVisible] = useState(false);
+  const closeDetails = () => {
+    setDetailsModalVisible(false);
+    setReportVisible(false);
+  };
 
   return (
     <>
       <Card size="sm" className="flex-row items-center gap-3">
         <Pressable
-          onPress={() => rule && setDetailsModalVisible(true)}
-          disabled={!rule}
+          onPress={() => setDetailsModalVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`View ${team.city} ${team.name} promo details`}
           className="flex-1 flex-row items-center gap-3"
         >
           <TeamBadge team={team} />
@@ -65,42 +81,87 @@ export function TeamRow({ team, selected, onToggle, rule }: TeamRowProps) {
       </Card>
 
       <Modal
-        visible={detailsModalVisible && !!rule}
+        visible={detailsModalVisible}
         transparent
         animationType="fade"
-        onRequestClose={() => setDetailsModalVisible(false)}
+        onRequestClose={() =>
+          reportVisible ? setReportVisible(false) : closeDetails()
+        }
       >
-        <Pressable
-          onPress={() => setDetailsModalVisible(false)}
-          className="flex-1 items-center justify-center bg-black/70 px-4"
+        <KeyboardAvoidingView
+          className="flex-1"
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
-          <Pressable>
-            <View className="w-full max-w-md gap-4 rounded-2xl border border-border bg-[#333333] p-6">
-              <View className="flex-row items-center gap-3">
-                <TeamBadge team={team} />
-                <View className="flex-1">
-                  <Text className="text-lg font-bold text-white">
-                    {team.city} {team.name}
-                  </Text>
-                  <RestaurantPill restaurant={rule?.restaurant || ""} />
-                </View>
-                <RewardImage imageKey={rule?.rewardImage} size={80} />
-              </View>
-              <View className="gap-3">
-                <DetailRow label="Reward" value={rule?.reward} />
-                <DetailRow label="Trigger" value={rule?.triggerDescription} />
-                <DetailRow label="Claim" value={rule?.claimDeadline} />
-                <DetailRow label="Redemption" value={rule?.redemptionNote} />
-                <DetailRow label="Fine print" value={rule?.finePrint} />
-              </View>
-              <TextButton
-                title="Close"
-                align="right"
-                onPress={() => setDetailsModalVisible(false)}
-              />
-            </View>
+          <Pressable
+            onPress={closeDetails}
+            className="flex-1 items-center justify-center bg-black/70 px-4 py-12"
+          >
+            <Pressable
+              className="max-h-full w-full max-w-md"
+              onPress={(event) => event.stopPropagation()}
+            >
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                className="rounded-2xl border border-border bg-[#333333]"
+                contentContainerClassName="gap-4 p-6"
+              >
+                {reportVisible ? (
+                  <PromoReportForm
+                    key={rule?.id ?? team.id}
+                    ruleId={rule?.id}
+                    teamId={rule ? undefined : team.id}
+                    onClose={() => setReportVisible(false)}
+                  />
+                ) : (
+                  <>
+                    <View className="flex-row items-center gap-3">
+                      <TeamBadge team={team} />
+                      <View className="flex-1">
+                        <Text className="text-lg font-bold text-white">
+                          {team.city} {team.name}
+                        </Text>
+                        {rule && (
+                          <RestaurantPill restaurant={rule.restaurant} />
+                        )}
+                      </View>
+                      {rule && (
+                        <RewardImage imageKey={rule.rewardImage} size={80} />
+                      )}
+                    </View>
+                    {!rule && (
+                      <Text className="text-sm leading-5 text-white/90">
+                        No active promo is listed for this team. Know of one?
+                        Report it below so we can update the app.
+                      </Text>
+                    )}
+                    <View className="gap-3">
+                      <DetailRow label="Reward" value={rule?.reward} />
+                      <DetailRow
+                        label="Trigger"
+                        value={rule?.triggerDescription}
+                      />
+                      <DetailRow label="Claim" value={rule?.claimDeadline} />
+                      <DetailRow
+                        label="Redemption"
+                        value={rule?.redemptionNote}
+                      />
+                      <DetailRow label="Fine print" value={rule?.finePrint} />
+                    </View>
+                    <TextButton
+                      title="Report a problem"
+                      onPress={() => setReportVisible(true)}
+                    />
+                    <TextButton
+                      title="Close"
+                      align="right"
+                      onPress={closeDetails}
+                    />
+                  </>
+                )}
+              </ScrollView>
+            </Pressable>
           </Pressable>
-        </Pressable>
+        </KeyboardAvoidingView>
       </Modal>
     </>
   );

@@ -1,11 +1,21 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { useState } from "react";
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { CountdownBadge } from "@/components/countdown-badge";
 import { RestaurantPill } from "@/components/restaurant-pill";
+import { PromoReportForm } from "@/components/promo-report-form";
 import { RewardImage } from "@/components/reward-image";
 import { usePromoRuleById } from "@/hooks/use-promo-rules";
 import { useTeamById } from "@/hooks/use-teams";
@@ -15,6 +25,7 @@ import { useAppStore } from "@/store/app-store";
 
 export default function DealDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const [reportVisible, setReportVisible] = useState(false);
 
   const handleClose = () => {
     if (router.canGoBack()) {
@@ -120,7 +131,19 @@ export default function DealDetailScreen() {
             onPress={() => markClaimed(trigger.id)}
           />
         )}
+        <Pressable accessibilityRole="button" onPress={() => setReportVisible(true)} className="min-h-12 items-center justify-center">
+          <Text className="text-sm font-semibold text-muted">Report a problem</Text>
+        </Pressable>
       </ScrollView>
+      <Modal visible={reportVisible} animationType="slide" onRequestClose={() => setReportVisible(false)}>
+        <SafeAreaView className="flex-1 bg-background">
+          <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : "height"}>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="p-6">
+              {reportVisible ? <PromoReportForm key={rule.id} ruleId={rule.id} triggeredPromoId={trigger.id} onClose={() => setReportVisible(false)} /> : null}
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
+      </Modal>
     </SafeAreaView>
   );
 }

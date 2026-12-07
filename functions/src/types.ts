@@ -130,6 +130,27 @@ export interface TriggeredPromo {
   claimBy: string;
 }
 
+export type PromoReportReason =
+  | "missing_promo"
+  | "incorrect_details"
+  | "unavailable"
+  | "not_honored"
+  | "broken_link"
+  | "other";
+
+export interface PromoReportRequest {
+  requestId: string;
+  ruleId?: string;
+  teamId?: string;
+  triggeredPromoId?: string;
+  reason: PromoReportReason;
+  notes?: string;
+}
+
+export interface PromoReportResponse {
+  sent: true;
+}
+
 export interface PromoSuggestion {
   id: string;
   teamId: string;
