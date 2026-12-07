@@ -13,6 +13,7 @@ import {
 import { TeamRow } from "@/components/team-row";
 import { usePromoRules } from "@/hooks/use-promo-rules";
 import { useTeams } from "@/hooks/use-teams";
+import { CITY_TO_MARKET } from "@/lib/data/city-to-market";
 import { LEAGUES, type LeagueId } from "@/lib/data/leagues";
 import type { Team } from "@/lib/types";
 import {
@@ -24,6 +25,33 @@ import {
 interface Section {
   title: string;
   data: Team[];
+}
+
+// returns an array of objects with the full city name, the city name, and the market
+// e.g. { full: "cherry hill, nj", city: "cherry hill", market: "New Jersey" }
+const CITY_INDEX = Object.entries(CITY_TO_MARKET).map(([key, market]) => ({
+  full: key.toLowerCase(),
+  city: key.split(",")[0].trim().toLowerCase(),
+  market,
+}));
+
+/** Resolve a typed location like "Cherry Hill, NJ" or "cherry hill" to a market. */
+function marketForQuery(query: string): string | undefined {
+  const norm = query
+    .trim()
+    .toLowerCase()
+    .replace(/\s*,\s*/g, ", ");
+  const exact = CITY_INDEX.find((e) => e.full === norm);
+  if (exact) return exact.market;
+  const noComma = norm.replace(/,\s*/g, " ");
+  const spaceForm = CITY_INDEX.find(
+    (e) => e.full.replace(", ", " ") === noComma,
+  );
+  if (spaceForm) return spaceForm.market;
+  const cityOnly = CITY_INDEX.filter((e) => e.city === noComma);
+  const markets = new Set(cityOnly.map((e) => e.market));
+  if (markets.size === 1) return cityOnly[0].market;
+  return undefined;
 }
 
 export function TeamPicker() {
@@ -41,9 +69,7 @@ export function TeamPicker() {
   const markets = useMemo(
     () =>
       [
-        ...new Set(
-          teams.map((t) => t.market).filter((m): m is string => !!m),
-        ),
+        ...new Set(teams.map((t) => t.market).filter((m): m is string => !!m)),
       ].sort(),
     [teams],
   );
@@ -58,6 +84,14 @@ export function TeamPicker() {
         : byMarket.filter((t) => t.league === leagueFilter);
     const q = query.trim().toLowerCase();
     if (!q) return byLeague;
+    const market = marketForQuery(q);
+    if (market) {
+      return (
+        leagueFilter === "all"
+          ? teams
+          : teams.filter((t) => t.league === leagueFilter)
+      ).filter((t) => t.market === market);
+    }
     return byLeague.filter(
       (t) =>
         t.name.toLowerCase().includes(q) ||
@@ -180,9 +214,7 @@ export function TeamPicker() {
                       >
                         <Text
                           className={`text-base ${
-                            active
-                              ? "font-semibold text-primary"
-                              : "text-white"
+                            active ? "font-semibold text-primary" : "text-white"
                           }`}
                         >
                           {market ?? "All markets"}
@@ -197,7 +229,7 @@ export function TeamPicker() {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Search teams"
+            placeholder="Search teams or enter your city"
             placeholderTextColor="#A1A1AA"
             className="mb-2 rounded-xl border border-border bg-card px-4 py-3 text-base text-white"
           />

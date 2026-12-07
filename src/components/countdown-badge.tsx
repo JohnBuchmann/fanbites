@@ -14,7 +14,7 @@ export function CountdownBadge({
   const isExpired = isPast(claimDate);
   const label = isExpired
     ? "Expired"
-    : `Redeem by ${format(claimDate, "EEE, MMM d 'at' h:mm a")}`;
+    : `Claim by ${format(claimDate, "EEE, MMM d 'at' h:mm a")}`;
 
   if (plain) {
     return (

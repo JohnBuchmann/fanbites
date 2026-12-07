@@ -19,6 +19,7 @@ interface AppState {
   completeOnboarding: () => void;
   setMorningReminders: (enabled: boolean) => void;
   markClaimed: (dealId: string) => void;
+  unmarkClaimed: (dealId: string) => void;
   setPro: (isPro: boolean) => void;
   setHasRequestedNotifications: (requested: boolean) => void;
   setSelectedMarket: (market: string | null) => void;
@@ -56,6 +57,10 @@ export const useAppStore = create<AppState>()(
           claimedDealIds: state.claimedDealIds.includes(dealId)
             ? state.claimedDealIds
             : [...state.claimedDealIds, dealId],
+        })),
+      unmarkClaimed: (dealId) =>
+        set((state) => ({
+          claimedDealIds: state.claimedDealIds.filter((id) => id !== dealId),
         })),
       setPro: (isPro) => set({ isPro }),
       setHasRequestedNotifications: (requested) =>

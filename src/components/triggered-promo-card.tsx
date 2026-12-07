@@ -1,32 +1,14 @@
 import { router } from "expo-router";
-import { Linking, Platform, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { CountdownBadge } from "@/components/countdown-badge";
 import { RestaurantPill } from "@/components/restaurant-pill";
 import { RewardImage } from "@/components/reward-image";
-import { getRestaurantLink } from "@/lib/data/restaurants";
+import { claimLabels, claimPromo } from "@/lib/claim";
 import type { PromoRule, Team, TriggeredPromo } from "@/lib/types";
 import { useAppStore } from "@/store/app-store";
-
-async function openRestaurantApp(restaurant: string): Promise<boolean> {
-  const link = getRestaurantLink(restaurant);
-  if (!link) return false;
-  const storeUrl = Platform.OS === "ios" ? link.appStoreUrl : link.playStoreUrl;
-  try {
-    const supported = await Linking.canOpenURL(link.appScheme);
-    await Linking.openURL(supported ? link.appScheme : storeUrl);
-    return true;
-  } catch {
-    try {
-      await Linking.openURL(storeUrl);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-}
 
 export function TriggeredPromoCard({
   trigger,
@@ -37,35 +19,11 @@ export function TriggeredPromoCard({
   rule?: PromoRule;
   team?: Team;
 }) {
-  const markClaimed = useAppStore((s) => s.markClaimed);
   const claimed = useAppStore((s) => s.claimedDealIds.includes(trigger.id));
 
   if (!team || !rule) return null;
 
   const claimMethod = rule.claimMethod ?? "app";
-  const labels = {
-    app: "Claim",
-    "in-store": "How to claim",
-    online: "Claim online",
-    text: "Text to claim",
-  } as const;
-
-  const claim = async () => {
-    if (claimMethod === "app" && (await openRestaurantApp(rule.restaurant))) {
-      markClaimed(trigger.id);
-      return;
-    }
-    if (claimMethod !== "in-store" && rule.claimUrl) {
-      try {
-        await Linking.openURL(rule.claimUrl);
-        markClaimed(trigger.id);
-        return;
-      } catch {
-        // fall through to the detail screen
-      }
-    }
-    router.push(`/deal/${trigger.id}`);
-  };
 
   return (
     <Card size="none" onPress={() => router.push(`/deal/${trigger.id}`)}>
@@ -98,10 +56,10 @@ export function TriggeredPromoCard({
           </View>
         ) : (
           <Button
-            title={labels[claimMethod]}
+            title={claimLabels[claimMethod]}
             variant="white"
             size="sm"
-            onPress={claim}
+            onPress={() => claimPromo(trigger, rule)}
           />
         )}
       </View>

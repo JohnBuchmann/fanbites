@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { CountdownBadge } from "@/components/countdown-badge";
 import { RestaurantPill } from "@/components/restaurant-pill";
@@ -9,6 +10,8 @@ import { RewardImage } from "@/components/reward-image";
 import { usePromoRuleById } from "@/hooks/use-promo-rules";
 import { useTeamById } from "@/hooks/use-teams";
 import { useTriggeredPromoById } from "@/hooks/use-triggered-promos";
+import { claimLabels, claimPromo, hasClaimDestination } from "@/lib/claim";
+import { useAppStore } from "@/store/app-store";
 
 export default function DealDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -23,6 +26,11 @@ export default function DealDetailScreen() {
   const trigger = useTriggeredPromoById(id);
   const rule = usePromoRuleById(trigger?.ruleId);
   const team = useTeamById(trigger?.teamId);
+  const claimed = useAppStore((s) =>
+    trigger ? s.claimedDealIds.includes(trigger.id) : false,
+  );
+  const markClaimed = useAppStore((s) => s.markClaimed);
+  const unmarkClaimed = useAppStore((s) => s.unmarkClaimed);
 
   if (!trigger || !rule || !team) {
     return (
@@ -85,6 +93,33 @@ export default function DealDetailScreen() {
             <Text className="text-sm text-muted">{rule.finePrint}</Text>
           </Card>
         ) : null}
+
+        {claimed ? (
+          <View className="items-center gap-3">
+            <View className="rounded-full bg-success/15 px-6 py-3">
+              <Text className="text-base font-bold text-success">Claimed</Text>
+            </View>
+            <Pressable onPress={() => unmarkClaimed(trigger.id)} hitSlop={12}>
+              <Text className="text-sm font-semibold text-muted">
+                Mark as unclaimed
+              </Text>
+            </Pressable>
+          </View>
+        ) : hasClaimDestination(rule) ? (
+          <Button
+            title={claimLabels[rule.claimMethod ?? "app"]}
+            variant="white"
+            onPress={() =>
+              claimPromo(trigger, rule, { fallbackToDetail: false })
+            }
+          />
+        ) : (
+          <Button
+            title="Mark as claimed"
+            variant="white"
+            onPress={() => markClaimed(trigger.id)}
+          />
+        )}
       </ScrollView>
     </SafeAreaView>
   );

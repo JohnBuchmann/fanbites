@@ -141,7 +141,7 @@ export interface RestaurantBrand {
 
 export interface RestaurantLink {
   restaurant: string;
-  appScheme: string;
+  appScheme?: string;
   appStoreUrl: string;
   playStoreUrl: string;
 }
