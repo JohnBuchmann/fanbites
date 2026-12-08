@@ -1,6 +1,8 @@
 import { router } from "expo-router";
+import { useState } from "react";
 import {
   Alert,
+  Image,
   Linking,
   Pressable,
   ScrollView,
@@ -11,8 +13,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
+import { PromoReportModal } from "@/components/promo-report-modal";
 import { SectionHeader } from "@/components/section-header";
-import { TeamRow } from "@/components/team-row";
+import { TeamCard } from "@/components/team-card/team-card";
 import { usePromoRules } from "@/hooks/use-promo-rules";
 import { useTeams } from "@/hooks/use-teams";
 import {
@@ -22,6 +25,7 @@ import {
 } from "@/store/app-store";
 
 export default function SettingsScreen() {
+  const [reportVisible, setReportVisible] = useState(false);
   const selectedTeamIds = useAppStore((s) => s.selectedTeamIds);
   const toggleTeam = useAppStore((s) => s.toggleTeam);
   const morningReminders = useAppStore((s) => s.morningRemindersEnabled);
@@ -65,14 +69,13 @@ export default function SettingsScreen() {
         <Text className="text-2xl font-bold text-white">Settings</Text>
       </View>
       <ScrollView contentContainerClassName="gap-5 px-4 pb-8 pt-4">
-
         <View className="gap-3">
           <SectionHeader title="My teams" />
           {selectedTeamIds.map((id) => {
             const team = teamById.get(id);
             if (!team) return null;
             return (
-              <TeamRow
+              <TeamCard
                 key={id}
                 team={team}
                 selected
@@ -164,11 +167,8 @@ export default function SettingsScreen() {
           <SectionHeader title="About" />
           <Card size="none">
             <Pressable
-              onPress={() =>
-                Linking.openURL(
-                  "mailto:feedback@fanbites.app?subject=Missing or outdated reward",
-                )
-              }
+              accessibilityRole="button"
+              onPress={() => setReportVisible(true)}
               className="px-4 py-3.5"
             >
               <Text className="text-base text-white">
@@ -190,11 +190,20 @@ export default function SettingsScreen() {
               <Text className="text-base text-white">Terms of Use</Text>
             </Pressable>
           </Card>
-          <Text className="text-center text-xs text-muted">
-            FanBites v1.0.0
-          </Text>
+          <View className="flex-row items-center justify-center gap-2">
+            <Image
+              source={require("@/assets/images/splash-icon.png")}
+              style={{ width: 120, height: 120 }}
+              resizeMode="contain"
+            />
+            <Text className="text-sm text-muted">FanBites v1.0.0</Text>
+          </View>
         </View>
       </ScrollView>
+      <PromoReportModal
+        visible={reportVisible}
+        onClose={() => setReportVisible(false)}
+      />
     </SafeAreaView>
   );
 }

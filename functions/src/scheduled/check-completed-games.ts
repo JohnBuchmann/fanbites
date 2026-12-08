@@ -59,7 +59,7 @@ async function notify(
         channelId: "default",
       },
     },
-    data: { dealId: triggeredPromo.id, teamId: team.id },
+    data: { promoId: triggeredPromo.id, teamId: team.id },
     topic: team.id,
   });
 }
@@ -146,18 +146,18 @@ export async function runCompletedGamesCheck(): Promise<void> {
         try {
           await notify(triggeredPromo, rule, team);
         } catch (err) {
-          logger.error("FCM send failed", { dealId: triggeredPromo.id, err });
+          logger.error("FCM send failed", { promoId: triggeredPromo.id, err });
         }
         fired += 1;
-        logger.info("Deal triggered", {
-          dealId: triggeredPromo.id,
+        logger.info("Promo triggered", {
+          promoId: triggeredPromo.id,
           teamId: team.id,
         });
       }
     }
   }
   logger.info(
-    `Completed games check complete: ${events.length} events scanned, ${fired} deals triggered`,
+    `Completed games check complete: ${events.length} events scanned, ${fired} promos triggered`,
   );
 }
 

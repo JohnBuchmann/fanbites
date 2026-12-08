@@ -6,7 +6,7 @@ export default function TabsLayout() {
     <NativeTabs
       backgroundColor="#121212"
       indicatorColor="#1E1E22"
-      labelStyle={{ selected: { color: "#F59E0B" } }}
+      labelStyle={{ selected: { color: "#FFC120" } }}
     >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Rewards</NativeTabs.Trigger.Label>

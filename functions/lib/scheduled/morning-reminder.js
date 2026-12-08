@@ -32,15 +32,15 @@ async function runMorningReminder() {
                         channelId: "default",
                     },
                 },
-                data: { dealId: triggeredPromo.id, teamId: team.id },
+                data: { promoId: triggeredPromo.id, teamId: team.id },
             });
             sent += 1;
         }
         catch (err) {
-            firebase_functions_1.logger.error("Reminder FCM failed", { dealId: triggeredPromo.id, err });
+            firebase_functions_1.logger.error("Reminder FCM failed", { promoId: triggeredPromo.id, err });
         }
     }
-    firebase_functions_1.logger.info(`morningReminder: ${sent} reminders sent for ${expiring.length} expiring deals`);
+    firebase_functions_1.logger.info(`morningReminder: ${sent} reminders sent for ${expiring.length} expiring promos`);
 }
 // 8:30 AM Eastern — before morning claim cutoffs (e.g., Chick-fil-A 10:30 AM).
 exports.morningReminder = (0, scheduler_1.onSchedule)({ schedule: "30 8 * * *", timeZone: "America/New_York" }, runMorningReminder);

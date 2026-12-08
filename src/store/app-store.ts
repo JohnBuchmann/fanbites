@@ -9,7 +9,7 @@ interface AppState {
   selectedTeamIds: string[];
   hasCompletedOnboarding: boolean;
   morningRemindersEnabled: boolean;
-  claimedDealIds: string[];
+  claimedPromoIds: string[];
   isPro: boolean;
   hasRequestedNotifications: boolean;
   selectedMarket: string | null;
@@ -18,8 +18,8 @@ interface AppState {
   toggleTeam: (teamId: string) => void;
   completeOnboarding: () => void;
   setMorningReminders: (enabled: boolean) => void;
-  markClaimed: (dealId: string) => void;
-  unmarkClaimed: (dealId: string) => void;
+  markClaimed: (promoId: string) => void;
+  unmarkClaimed: (promoId: string) => void;
   setPro: (isPro: boolean) => void;
   setHasRequestedNotifications: (requested: boolean) => void;
   setSelectedMarket: (market: string | null) => void;
@@ -31,7 +31,7 @@ export const useAppStore = create<AppState>()(
       selectedTeamIds: [],
       hasCompletedOnboarding: false,
       morningRemindersEnabled: false,
-      claimedDealIds: [],
+      claimedPromoIds: [],
       isPro: false,
       hasRequestedNotifications: false,
       selectedMarket: null,
@@ -52,15 +52,15 @@ export const useAppStore = create<AppState>()(
       completeOnboarding: () => set({ hasCompletedOnboarding: true }),
       setMorningReminders: (enabled) =>
         set({ morningRemindersEnabled: enabled }),
-      markClaimed: (dealId) =>
+      markClaimed: (promoId) =>
         set((state) => ({
-          claimedDealIds: state.claimedDealIds.includes(dealId)
-            ? state.claimedDealIds
-            : [...state.claimedDealIds, dealId],
+          claimedPromoIds: state.claimedPromoIds.includes(promoId)
+            ? state.claimedPromoIds
+            : [...state.claimedPromoIds, promoId],
         })),
-      unmarkClaimed: (dealId) =>
+      unmarkClaimed: (promoId) =>
         set((state) => ({
-          claimedDealIds: state.claimedDealIds.filter((id) => id !== dealId),
+          claimedPromoIds: state.claimedPromoIds.filter((id) => id !== promoId),
         })),
       setPro: (isPro) => set({ isPro }),
       setHasRequestedNotifications: (requested) =>
@@ -74,7 +74,7 @@ export const useAppStore = create<AppState>()(
         selectedTeamIds: state.selectedTeamIds,
         hasCompletedOnboarding: state.hasCompletedOnboarding,
         morningRemindersEnabled: state.morningRemindersEnabled,
-        claimedDealIds: state.claimedDealIds,
+        claimedPromoIds: state.claimedPromoIds,
         isPro: state.isPro,
         hasRequestedNotifications: state.hasRequestedNotifications,
         selectedMarket: state.selectedMarket,

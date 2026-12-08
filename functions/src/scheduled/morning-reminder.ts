@@ -31,15 +31,15 @@ export async function runMorningReminder(): Promise<void> {
             channelId: "default",
           },
         },
-        data: { dealId: triggeredPromo.id, teamId: team.id },
+        data: { promoId: triggeredPromo.id, teamId: team.id },
       });
       sent += 1;
     } catch (err) {
-      logger.error("Reminder FCM failed", { dealId: triggeredPromo.id, err });
+      logger.error("Reminder FCM failed", { promoId: triggeredPromo.id, err });
     }
   }
   logger.info(
-    `morningReminder: ${sent} reminders sent for ${expiring.length} expiring deals`,
+    `morningReminder: ${sent} reminders sent for ${expiring.length} expiring promos`,
   );
 }
 

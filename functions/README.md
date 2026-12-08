@@ -72,8 +72,8 @@ deletion prompts carefully; no cloud resources are removed by editing source.
   history queries use `triggeredAt`.
 - `promoSuggestions`: reserved for future AI workflow, server-only.
 
-Firestore rules and indexes are in the repository root. Push payloads retain
-`data.dealId` and the app routes taps to `/deal/{id}`.
+Firestore rules and indexes are in the repository root. Push payloads use
+`data.promoId` and the app routes taps to `/promo/{id}`.
 
 For local integration testing, use the Firestore/Functions emulators. The
 publisher honors FIRESTORE_EMULATOR_HOST when explicitly configured.

@@ -11,14 +11,14 @@ export function RestaurantPill({ restaurant }: RestaurantPillProps) {
 
   return (
     <View
-      className="self-start rounded-md px-2.5 py-1"
-      style={{ backgroundColor: brand?.colors.primary ?? "#F59E0B" }}
+      className="self-start rounded-md px-1.5 py-0.5"
+      style={{ backgroundColor: brand?.colors.primary ?? "#FFC120" }}
     >
       <Text
-        className="text-xs font-extrabold uppercase tracking-wide"
+        className="text-xs font-extrabold"
         style={{ color: brand?.colors.foreground ?? "#121212" }}
       >
-        {restaurant}
+        {restaurant.toUpperCase()}
       </Text>
     </View>
   );

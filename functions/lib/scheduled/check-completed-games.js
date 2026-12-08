@@ -49,7 +49,7 @@ async function notify(triggeredPromo, rule, team) {
                 channelId: "default",
             },
         },
-        data: { dealId: triggeredPromo.id, teamId: team.id },
+        data: { promoId: triggeredPromo.id, teamId: team.id },
         topic: team.id,
     });
 }
@@ -121,16 +121,16 @@ async function runCompletedGamesCheck() {
                     await notify(triggeredPromo, rule, team);
                 }
                 catch (err) {
-                    firebase_functions_1.logger.error("FCM send failed", { dealId: triggeredPromo.id, err });
+                    firebase_functions_1.logger.error("FCM send failed", { promoId: triggeredPromo.id, err });
                 }
                 fired += 1;
-                firebase_functions_1.logger.info("Deal triggered", {
-                    dealId: triggeredPromo.id,
+                firebase_functions_1.logger.info("Promo triggered", {
+                    promoId: triggeredPromo.id,
                     teamId: team.id,
                 });
             }
         }
     }
-    firebase_functions_1.logger.info(`Completed games check complete: ${events.length} events scanned, ${fired} deals triggered`);
+    firebase_functions_1.logger.info(`Completed games check complete: ${events.length} events scanned, ${fired} promos triggered`);
 }
 exports.checkCompletedGames = (0, scheduler_1.onSchedule)({ schedule: "0 0-2,11-23 * * *", timeZone: "America/New_York" }, runCompletedGamesCheck);

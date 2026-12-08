@@ -1,3 +1,4 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { format, isPast, parseISO } from "date-fns";
 import { Text, View } from "react-native";
 
@@ -12,9 +13,8 @@ export function CountdownBadge({
 }: CountdownBadgeProps) {
   const claimDate = parseISO(claimBy);
   const isExpired = isPast(claimDate);
-  const label = isExpired
-    ? "Expired"
-    : `Claim by ${format(claimDate, "EEE, MMM d 'at' h:mm a")}`;
+  const dateLabel = format(claimDate, "EEE, MMM d 'at' h:mm a");
+  const label = `Claim by ${dateLabel}`;
 
   if (plain) {
     return (
@@ -27,17 +27,10 @@ export function CountdownBadge({
   }
 
   return (
-    <View
-      className={`self-start rounded-full px-3 py-1 ${
-        isExpired ? "bg-card" : "bg-primary/15"
-      }`}
-    >
-      <Text
-        className={`text-xs font-semibold ${
-          isExpired ? "text-muted" : "text-primary"
-        }`}
-      >
-        {label}
+    <View className="flex-row items-center gap-2 rounded-full px-3 py-1">
+      <Ionicons name="time-outline" size={16} color="#FFC120" />
+      <Text className="text-sm font-semibold text-primary">
+        Claim by <Text className="text-white/80">{dateLabel}</Text>
       </Text>
     </View>
   );

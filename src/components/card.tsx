@@ -15,7 +15,7 @@ const sizeClasses: Record<CardSize, string> = {
 
 export function Card({ size = "md", onPress, className, ...props }: CardProps) {
   const classes =
-    `border border-border bg-white/10 ${sizeClasses[size]} ${className ?? ""}`.trim();
+    `border border-[white]/20 bg-white/10 ${sizeClasses[size]} ${className ?? ""}`.trim();
 
   if (onPress) {
     return <Pressable onPress={onPress} className={classes} {...props} />;

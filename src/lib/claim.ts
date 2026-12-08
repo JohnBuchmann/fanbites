@@ -81,5 +81,5 @@ export async function claimPromo(
       // fall through to the detail screen
     }
   }
-  if (fallbackToDetail) router.push(`/deal/${trigger.id}`);
+  if (fallbackToDetail) router.push(`/promo/${trigger.id}`);
 }

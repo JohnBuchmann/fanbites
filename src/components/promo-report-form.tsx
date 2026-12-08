@@ -174,17 +174,21 @@ export function PromoReportForm({
               {error}
             </Text>
           ) : null}
-          <Button
-            title={submitting ? "Sending…" : "Send report"}
-            disabled={!reason || submitting}
-            onPress={submit}
-          />
-          <Button
-            title="Cancel"
-            variant="outline"
-            disabled={submitting}
-            onPress={onClose}
-          />
+          <View className="flex-row gap-3">
+            <Button
+              title="Cancel"
+              variant="outline"
+              disabled={submitting}
+              onPress={onClose}
+              className="flex-1"
+            />
+            <Button
+              title={submitting ? "Sending…" : "Send"}
+              disabled={!reason || submitting}
+              onPress={submit}
+              className="flex-1"
+            />
+          </View>
         </>
       )}
     </View>

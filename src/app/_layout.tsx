@@ -14,6 +14,9 @@ import { useAppStore } from "@/store/app-store";
 
 SplashScreen.preventAutoHideAsync();
 
+const MIN_SPLASH_DURATION_MS = 2000;
+const splashScreenShownAt = Date.now();
+
 export default function RootLayout() {
   const hasHydrated = useAppStore((s) => s._hasHydrated);
   const hasCompletedOnboarding = useAppStore((s) => s.hasCompletedOnboarding);
@@ -23,7 +26,11 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (hasHydrated) {
-      SplashScreen.hideAsync();
+      // guarantees splash screen is visible for at least MIN_SPLASH_DURATION_MS
+      const splashElapsedMs = Date.now() - splashScreenShownAt;
+      const hideDelayMs = Math.max(0, MIN_SPLASH_DURATION_MS - splashElapsedMs);
+      const timer = setTimeout(() => SplashScreen.hideAsync(), hideDelayMs);
+      return () => clearTimeout(timer);
     }
   }, [hasHydrated]);
 
@@ -79,7 +86,7 @@ export default function RootLayout() {
         </Stack.Protected>
         <Stack.Screen name="teams" options={{ presentation: "modal" }} />
         <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
-        <Stack.Screen name="deal/[id]" options={{ presentation: "modal" }} />
+        <Stack.Screen name="promo/[id]" options={{ presentation: "modal" }} />
       </Stack>
     </ThemeProvider>
   );

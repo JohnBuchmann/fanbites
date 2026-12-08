@@ -100,12 +100,12 @@ export function subscribeToForegroundNotifications(): () => void {
   });
 }
 
-/** Route a tapped push notification to the deal detail screen. */
+/** Route a tapped push notification to the promo detail screen. */
 export function handleNotificationOpen(
   remoteMessage: { data?: Record<string, unknown> } | null,
 ): void {
-  const dealId = remoteMessage?.data?.dealId;
-  if (typeof dealId === "string" && dealId) {
-    router.push(`/deal/${dealId}`);
+  const promoId = remoteMessage?.data?.promoId;
+  if (typeof promoId === "string" && promoId) {
+    router.push(`/promo/${promoId}`);
   }
 }

@@ -1,4 +1,4 @@
-import { ScrollView, Text, View } from "react-native";
+import { Image, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Card } from "@/components/card";
@@ -21,7 +21,11 @@ export default function RewardsScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
-      <View className="border-b border-border px-4 py-3">
+      <View className="flex-row items-center gap-2 border-b border-border px-4 py-3">
+        <Image
+          source={require("@/assets/images/logo-mark.png")}
+          style={{ width: 26, height: 24 }}
+        />
         <Text className="text-2xl font-bold text-white">FanBites Rewards</Text>
       </View>
       <ScrollView contentContainerClassName="gap-5 px-4 pb-8 pt-4">

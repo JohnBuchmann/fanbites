@@ -3,7 +3,6 @@ import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/button";
-import { DisclaimerBanner } from "@/components/disclaimer-banner";
 import { TeamPicker } from "@/components/team-picker";
 import { FREE_TEAM_LIMIT, useAppStore } from "@/store/app-store";
 
@@ -43,7 +42,7 @@ export default function TeamsScreen() {
             <Text className="text-base font-semibold text-muted">Close</Text>
           </Pressable>
         </View>
-        <DisclaimerBanner />
+        {/* <DisclaimerBanner /> */}
       </View>
 
       <TeamPicker />
