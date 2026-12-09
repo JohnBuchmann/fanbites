@@ -346,12 +346,17 @@ export function TeamPicker() {
         ) : null
       }
       renderItem={({ item }) => (
-        <TeamCard
-          team={item}
-          selected={selectedTeamIds.includes(item.id)}
-          onToggle={() => handleToggle(item.id)}
-          rule={rulesByTeam.get(item.id)}
-        />
+        <View className="py-3">
+          <TeamCard
+            team={item}
+            selected={selectedTeamIds.includes(item.id)}
+            onToggle={() => handleToggle(item.id)}
+            rule={rulesByTeam.get(item.id)}
+          />
+        </View>
+      )}
+      ItemSeparatorComponent={() => (
+        <View className="border-b border-white/15" />
       )}
     />
   );

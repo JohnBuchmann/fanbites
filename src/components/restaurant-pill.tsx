@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { Text } from "react-native";
 
 import { getRestaurantBrand } from "@/lib/data/restaurants";
 
@@ -10,16 +10,15 @@ export function RestaurantPill({ restaurant }: RestaurantPillProps) {
   const brand = getRestaurantBrand(restaurant);
 
   return (
-    <View
-      className="self-start rounded-md px-1.5 py-0.5"
-      style={{ backgroundColor: brand?.colors.primary ?? "#FFC120" }}
+    <Text
+      className="self-start rounded-md px-2 py-0.5 text-xs font-extrabold"
+      style={{
+        backgroundColor: brand?.colors.primary ?? "#FFC120",
+        color: brand?.colors.foreground ?? "#121212",
+        overflow: "hidden",
+      }}
     >
-      <Text
-        className="text-xs font-extrabold"
-        style={{ color: brand?.colors.foreground ?? "#121212" }}
-      >
-        {restaurant.toUpperCase()}
-      </Text>
-    </View>
+      {restaurant.toUpperCase()}
+    </Text>
   );
 }

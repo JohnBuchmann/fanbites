@@ -34,6 +34,9 @@ export default function SettingsScreen() {
   const teams = useTeams();
   const { rulesByTeam } = usePromoRules();
   const teamById = new Map(teams.map((t) => [t.id, t]));
+  const selectedTeams = selectedTeamIds
+    .map((id) => teamById.get(id))
+    .filter((t) => t !== undefined);
 
   const handleToggleTeam = (teamId: string) => {
     const alreadySelected = selectedTeamIds.includes(teamId);
@@ -55,13 +58,13 @@ export default function SettingsScreen() {
     toggleTeam(teamId);
   };
 
-  const handleReminderToggle = (enabled: boolean) => {
-    if (enabled && !isPro) {
-      router.push("/paywall");
-      return;
-    }
-    setMorningReminders(enabled);
-  };
+  // const handleReminderToggle = (enabled: boolean) => {
+  //   if (enabled && !isPro) {
+  //     router.push("/paywall");
+  //     return;
+  //   }
+  //   setMorningReminders(enabled);
+  // };
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
@@ -69,27 +72,28 @@ export default function SettingsScreen() {
         <Text className="text-2xl font-bold text-white">Settings</Text>
       </View>
       <ScrollView contentContainerClassName="gap-5 px-4 pb-8 pt-4">
-        <View className="gap-3">
-          <SectionHeader title="My teams" />
-          {selectedTeamIds.map((id) => {
-            const team = teamById.get(id);
-            if (!team) return null;
-            return (
+        <SectionHeader title="My teams" />
+        <View>
+          {selectedTeams.map((team, index) => (
+            <View
+              key={team.id}
+              className={`py-4 ${index < selectedTeams.length - 1 ? "border-b border-white/15" : ""}`}
+            >
               <TeamCard
-                key={id}
                 team={team}
                 selected
-                onToggle={() => handleToggleTeam(id)}
-                rule={rulesByTeam.get(id)}
+                onToggle={() => handleToggleTeam(team.id)}
+                rule={rulesByTeam.get(team.id)}
               />
-            );
-          })}
-          <Button
-            title="Manage all teams"
-            variant="outline"
-            onPress={() => router.push("/teams")}
-          />
+            </View>
+          ))}
         </View>
+
+        <Button
+          title="Manage all teams"
+          variant="outline"
+          onPress={() => router.push("/teams")}
+        />
 
         {/* <View className="gap-3">
           <SectionHeader title="Notifications" />

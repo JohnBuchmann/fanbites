@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Pressable, Switch, Text, View } from "react-native";
 
-import { Card } from "@/components/card";
 import { RestaurantPill } from "@/components/restaurant-pill";
 import { TeamBadge } from "@/components/team-badge";
 import type { PromoRule, Team } from "@/lib/types";
@@ -19,15 +18,15 @@ export function TeamCard({ team, selected, onToggle, rule }: TeamCardProps) {
 
   return (
     <>
-      <Card size="sm" className="flex-row items-center gap-3">
+      <View className="flex-row items-center">
         <Pressable
           onPress={() => setDetailsModalVisible(true)}
           accessibilityRole="button"
           accessibilityLabel={`View ${team.city} ${team.name} promo details`}
-          className="flex-1 flex-row items-center gap-3"
+          className="flex-1 flex-row items-center gap-4"
         >
           <TeamBadge team={team} />
-          <View className="flex-1 gap-1">
+          <View className="flex-1 gap-1.5">
             <Text
               className={`text-base ${rule ? "font-semibold text-white" : "text-muted"}`}
             >
@@ -57,7 +56,7 @@ export function TeamCard({ team, selected, onToggle, rule }: TeamCardProps) {
           trackColor={{ false: "#2E2E34", true: "#F59E0B" }}
           thumbColor={rule ? "#ffffff" : "#6B7280"}
         />
-      </Card>
+      </View>
 
       <TeamDetailsModal
         team={team}
