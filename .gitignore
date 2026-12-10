@@ -47,3 +47,5 @@ google-service-account.json
 # Firebase config files (contain Google API key - get from Firebase console)
 # google-services.json
 # GoogleService-Info.plist
+
+*.aab
