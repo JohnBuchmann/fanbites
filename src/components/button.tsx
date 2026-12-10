@@ -42,7 +42,7 @@ const sizeClasses: Record<ButtonSize, string> = {
 const textSizeClasses: Record<ButtonSize, string> = {
   sm: "text-sm",
   md: "text-base",
-  lg: "text-base",
+  lg: "text-lg",
 };
 
 export function Button({

@@ -8,6 +8,7 @@ import { FREE_TEAM_LIMIT, useAppStore } from "@/store/app-store";
 
 export default function TeamsScreen() {
   const isPro = useAppStore((s) => s.isPro);
+  const hasCompletedOnboarding = useAppStore((s) => s.hasCompletedOnboarding);
 
   const handleClose = () => {
     if (router.canGoBack()) {
@@ -23,7 +24,9 @@ export default function TeamsScreen() {
         <View className="flex-row items-start justify-between">
           <View className="gap-1">
             <Text className="text-2xl font-bold text-white">
-              Pick your local teams
+              {hasCompletedOnboarding
+                ? "Manage your teams"
+                : "Choose your local teams"}
             </Text>
             {!isPro && (
               <Text className="text-base text-muted">

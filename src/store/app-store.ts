@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-export const FREE_TEAM_LIMIT = 1;
+export const FREE_TEAM_LIMIT = 10;
 export const MAX_TEAM_LIMIT = 29;
 
 interface AppState {

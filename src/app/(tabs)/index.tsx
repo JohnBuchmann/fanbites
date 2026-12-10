@@ -33,9 +33,9 @@ export default function RewardsScreen() {
           <SectionHeader title="Claimable now" />
           {activeRewards.length === 0 ? (
             <EmptyState
-              title="No active rewards"
-              message="We'll notify you when your teams trigger a reward."
-              image={require("@/assets/images/sad-logo.png")}
+              title="Food rewards are coming"
+              message="We'll ping you the moment your teams trigger a deal."
+              image={require("@/assets/images/no-deals.png")}
             />
           ) : (
             activeRewards.map((t) => (

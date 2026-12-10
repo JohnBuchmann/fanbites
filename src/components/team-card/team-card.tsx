@@ -53,7 +53,7 @@ export function TeamCard({ team, selected, onToggle, rule }: TeamCardProps) {
           disabled={!rule}
           value={selected}
           onValueChange={onToggle}
-          trackColor={{ false: "#2E2E34", true: "#F59E0B" }}
+          trackColor={{ false: "#2E2E34", true: "#FFC120" }}
           thumbColor={rule ? "#ffffff" : "#6B7280"}
         />
       </View>

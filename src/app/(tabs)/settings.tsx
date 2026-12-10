@@ -28,8 +28,6 @@ export default function SettingsScreen() {
   const [reportVisible, setReportVisible] = useState(false);
   const selectedTeamIds = useAppStore((s) => s.selectedTeamIds);
   const toggleTeam = useAppStore((s) => s.toggleTeam);
-  const morningReminders = useAppStore((s) => s.morningRemindersEnabled);
-  const setMorningReminders = useAppStore((s) => s.setMorningReminders);
   const isPro = useAppStore((s) => s.isPro);
   const teams = useTeams();
   const { rulesByTeam } = usePromoRules();
@@ -57,14 +55,6 @@ export default function SettingsScreen() {
     }
     toggleTeam(teamId);
   };
-
-  // const handleReminderToggle = (enabled: boolean) => {
-  //   if (enabled && !isPro) {
-  //     router.push("/paywall");
-  //     return;
-  //   }
-  //   setMorningReminders(enabled);
-  // };
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
@@ -95,39 +85,21 @@ export default function SettingsScreen() {
           onPress={() => router.push("/teams")}
         />
 
-        {/* <View className="gap-3">
+        <View className="gap-3">
           <SectionHeader title="Notifications" />
-          <Card className="gap-3">
-            <View className="flex-row items-center justify-between">
-              <View className="flex-1 pr-3">
-                <Text className="text-base font-semibold text-white">
-                  Game trigger alerts
-                </Text>
-                <Text className="text-xs text-muted">
-                  Push notifications when your team earns a reward
-                </Text>
-              </View>
-              <Text className="text-xs font-medium text-muted">Soon</Text>
-            </View>
-            <View className="h-px bg-border" />
-            <View className="flex-row items-center justify-between">
-              <View className="flex-1 pr-3">
-                <Text className="text-base font-semibold text-white">
-                  Morning reminders
-                </Text>
-                <Text className="text-xs text-muted">
-                  8:30 AM nudge before claim deadlines close {!isPro && '(Pro)'}
-                </Text>
-              </View>
-              <Switch
-                value={morningReminders}
-                onValueChange={handleReminderToggle}
-                trackColor={{ false: '#2E2E34', true: '#F59E0B' }}
-                thumbColor="#ffffff"
-              />
-            </View>
+          <Card size="none">
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => Linking.openSettings()}
+              className="px-4 py-3.5"
+            >
+              <Text className="text-base text-white">Manage notifications</Text>
+              <Text className="text-xs text-muted">
+                Deal alerts and reminders are controlled in system settings
+              </Text>
+            </Pressable>
           </Card>
-        </View> */}
+        </View>
 
         <View className="gap-3">
           <SectionHeader title="Subscription" />

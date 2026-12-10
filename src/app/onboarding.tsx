@@ -1,18 +1,27 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/button";
-import { TeamPicker } from "@/components/team-picker";
+import { HowItWorksStep } from "@/components/onboarding/how-it-works-step";
+import { IntroStep } from "@/components/onboarding/intro-step";
+import { PagerDots } from "@/components/onboarding/pager-dots";
+import { PickTeamsStep } from "@/components/onboarding/pick-teams-step";
 import { requestNotificationPermission } from "@/lib/notifications";
-import { FREE_TEAM_LIMIT, useAppStore } from "@/store/app-store";
+import { useAppStore } from "@/store/app-store";
+
+const STEP_COUNT = 3;
 
 export default function OnboardingScreen() {
+  const [step, setStep] = useState(0);
   const selectedTeamIds = useAppStore((s) => s.selectedTeamIds);
   const completeOnboarding = useAppStore((s) => s.completeOnboarding);
-  const isPro = useAppStore((s) => s.isPro);
   const setHasRequestedNotifications = useAppStore(
     (s) => s.setHasRequestedNotifications,
   );
+
+  const isLastStep = step === STEP_COUNT - 1;
 
   const handleContinue = () => {
     completeOnboarding();
@@ -23,55 +32,51 @@ export default function OnboardingScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
-      <View className="gap-4 px-4 pb-3 pt-2">
-        <View className="flex-row items-start justify-between">
-          <View className="gap-1">
-            <View className="flex-row items-center gap-2 mb-6">
-              <Image
-                source={require("@/assets/images/logo-mark.png")}
-                style={{ width: 26, height: 24 }}
-                resizeMode="contain"
-              />
-              <Text className="text-2xl font-bold text-white">
-                FanBites Onboarding
-              </Text>
-            </View>
-            <Text className="text-base text-white">
-              Pick your LOCAL teams. Each one unlocks a restaurant deal. When
-              they win or hit a scoring milestone, you score free food,
-              discounts, or BOGO offers. We&apos;ll send a push notification
-              when it&apos;s ready to claim.
-            </Text>
-          </View>
-          <Pressable
-            disabled={selectedTeamIds.length === 0}
-            onPress={handleContinue}
-            hitSlop={12}
-          >
-            <Text
-              className={`text-base font-semibold ${
-                selectedTeamIds.length === 0 ? "text-muted" : "text-primary"
-              }`}
-            >
-              Continue →
-            </Text>
-          </Pressable>
-        </View>
-        {/* <DisclaimerBanner /> */}
+      <View className="flex-row items-center gap-2 px-4 pb-2 pt-2">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          disabled={step === 0}
+          onPress={() => setStep((s) => Math.max(0, s - 1))}
+          hitSlop={12}
+          className="h-8 w-8 items-center justify-center"
+        >
+          <Ionicons
+            name="chevron-back"
+            size={24}
+            color={step === 0 ? "transparent" : "#A1A1AA"}
+          />
+        </Pressable>
+        <Image
+          source={require("@/assets/images/logo-mark.png")}
+          style={{ width: 26, height: 24 }}
+          resizeMode="contain"
+        />
+        <Text className="text-xl font-bold text-white">FanBites</Text>
       </View>
 
-      <TeamPicker />
+      {step === 0 && <IntroStep />}
+      {step === 1 && (
+        <HowItWorksStep />
+      )}
+      {step === 2 && <PickTeamsStep />}
 
-      <View className="gap-2 border-t border-border px-4 pb-2 pt-3">
-        <Text className="text-center text-xs text-muted">
-          {isPro
-            ? `${selectedTeamIds.length} team${selectedTeamIds.length === 1 ? "" : "s"} selected`
-            : `Free tier: ${FREE_TEAM_LIMIT} team — go Pro for unlimited`}
-        </Text>
+      <View className="gap-6 border-t border-border px-4 pb-3 pt-6">
+        <PagerDots count={STEP_COUNT} active={step} />
+        {/* {isLastStep && (
+          <Text className="text-center text-xs text-muted">
+            {isPro
+              ? `${selectedTeamIds.length} team${selectedTeamIds.length === 1 ? "" : "s"} selected`
+              : `Free tier: ${FREE_TEAM_LIMIT} team — go Pro for unlimited`}
+          </Text>
+        )} */}
         <Button
-          title="Continue"
-          disabled={selectedTeamIds.length === 0}
-          onPress={handleContinue}
+          size="lg"
+          title={isLastStep ? "Get Started" : "Next"}
+          disabled={isLastStep && selectedTeamIds.length === 0}
+          onPress={() =>
+            isLastStep ? handleContinue() : setStep((s) => s + 1)
+          }
         />
       </View>
     </SafeAreaView>
