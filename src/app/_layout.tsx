@@ -1,9 +1,12 @@
 import "@/global.css";
 
+import { BarlowSemiCondensed_700Bold } from "@expo-google-fonts/barlow-semi-condensed";
+import { useFonts } from "expo-font";
 import { DarkTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 
+import { colors } from "@/lib/colors";
 import { getMessagingModule } from "@/lib/firebase";
 import {
   handleNotificationOpen,
@@ -14,25 +17,41 @@ import { useAppStore } from "@/store/app-store";
 
 SplashScreen.preventAutoHideAsync();
 
+const appTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: colors.primary,
+    background: colors.background,
+    card: colors.card,
+    border: colors.border,
+  },
+};
+
 const MIN_SPLASH_DURATION_MS = 2000;
 const splashScreenShownAt = Date.now();
 
 export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    BarlowSemiCondensedBold: BarlowSemiCondensed_700Bold,
+  });
   const hasHydrated = useAppStore((s) => s._hasHydrated);
   const hasCompletedOnboarding = useAppStore((s) => s.hasCompletedOnboarding);
   const selectedTeamIds = useAppStore((s) => s.selectedTeamIds);
   const isPro = useAppStore((s) => s.isPro);
   const morningRemindersEnabled = useAppStore((s) => s.morningRemindersEnabled);
 
+  const ready = hasHydrated && fontsLoaded;
+
   useEffect(() => {
-    if (hasHydrated) {
+    if (ready) {
       // guarantees splash screen is visible for at least MIN_SPLASH_DURATION_MS
       const splashElapsedMs = Date.now() - splashScreenShownAt;
       const hideDelayMs = Math.max(0, MIN_SPLASH_DURATION_MS - splashElapsedMs);
       const timer = setTimeout(() => SplashScreen.hideAsync(), hideDelayMs);
       return () => clearTimeout(timer);
     }
-  }, [hasHydrated]);
+  }, [ready]);
 
   // Keep FCM topic subscriptions in sync with team/pro state.
   useEffect(() => {
@@ -63,16 +82,16 @@ export default function RootLayout() {
     };
   }, [hasHydrated]);
 
-  if (!hasHydrated) {
+  if (!ready) {
     return null;
   }
 
   return (
-    <ThemeProvider value={DarkTheme}>
+    <ThemeProvider value={appTheme}>
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: "#121212" },
+          contentStyle: { backgroundColor: appTheme.colors.background },
         }}
       >
         <Stack.Protected guard={!hasCompletedOnboarding} redirectTo="/">

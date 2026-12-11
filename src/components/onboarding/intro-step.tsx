@@ -1,5 +1,7 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { Text, View } from "react-native";
+import { Image, ScrollView, Text, View } from "react-native";
+
+import { colors } from "@/lib/colors";
 
 const EXAMPLES: {
   icon: keyof typeof MaterialCommunityIcons.glyphMap;
@@ -7,29 +9,37 @@ const EXAMPLES: {
 }[] = [
   {
     icon: "basketball",
-    text: "76ers: Opponent misses 2 straight free throws in the 2nd half — free Chick-fil-A nuggets.",
+    text: "76ers: Two missed free throws from opponent → free Chick-fil-A nuggets",
   },
   {
     icon: "football",
-    text: "Chiefs: Team records a defensive sack — BOGO McDonald's Big Mac",
+    text: "A defensive sack → BOGO McDonald’s Big Mac",
   },
   {
     icon: "hockey-sticks",
-    text: "NJ Devils: Team scores first goal of the game — free Chick-fil-A entree",
+    text: "First goal → free Chick-fil-A entrée",
   },
 ];
 
 export function IntroStep() {
   return (
-    <View className="flex-1 justify-center gap-8 px-6">
+    <ScrollView
+      className="flex-1"
+      contentContainerClassName="grow justify-center gap-8 px-6 py-6"
+    >
+      <Image
+        source={require("@/assets/images/mascot/mascot-phone-burger.png")}
+        className="h-[225px] w-[225px] self-center"
+        resizeMode="contain"
+        accessible={false}
+      />
       <View className="gap-3">
-        <Text className="text-3xl font-bold text-white">
-          Big moments, free food.
+        <Text className="font-poster uppercase tracking-tight text-3xl text-white">
+          Get alerted when your teams unlock free food
         </Text>
         <Text className="text-base text-white/80">
-          Follow your local pro teams. Wins, scoring milestones, defensive
-          stands, opponent miscues. All kinds of in-game moments unlock food
-          deals near you for participating teams and restaurants.
+          Follow your local NBA, NHL, NFL, and MLB teams. Here’s what can unlock
+          an offer:
         </Text>
       </View>
 
@@ -40,7 +50,7 @@ export function IntroStep() {
               <MaterialCommunityIcons
                 name={example.icon}
                 size={20}
-                color="#FFC120"
+                color={colors.primary}
               />
             </View>
             <Text className="flex-1 text-base text-white">{example.text}</Text>
@@ -48,9 +58,9 @@ export function IntroStep() {
         ))}
       </View>
 
-      <Text className="text-muted">
+      <Text className="text-sm text-muted">
         Offers vary by team. Not all teams participate.
       </Text>
-    </View>
+    </ScrollView>
   );
 }

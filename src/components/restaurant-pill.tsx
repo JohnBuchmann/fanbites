@@ -1,5 +1,6 @@
 import { Text } from "react-native";
 
+import { colors } from "@/lib/colors";
 import { getRestaurantBrand } from "@/lib/data/restaurants";
 
 interface RestaurantPillProps {
@@ -13,8 +14,8 @@ export function RestaurantPill({ restaurant }: RestaurantPillProps) {
     <Text
       className="self-start rounded-md px-2 py-0.5 text-xs font-extrabold"
       style={{
-        backgroundColor: brand?.colors.primary ?? "#FFC120",
-        color: brand?.colors.foreground ?? "#121212",
+        backgroundColor: brand?.colors.primary ?? colors.primary,
+        color: brand?.colors.foreground ?? colors["primary-foreground"],
         overflow: "hidden",
       }}
     >

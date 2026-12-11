@@ -12,7 +12,7 @@ export function TeamHeader({ team }: TeamHeaderProps) {
     <View className="flex-row items-center gap-3">
       <TeamBadge team={team} size={56} />
       <View className="flex-1 gap-2">
-        <Text className="text-xl font-bold text-white">
+        <Text className="font-poster tracking-tight text-2xl text-white uppercase">
           {team.city} {team.name}
         </Text>
       </View>

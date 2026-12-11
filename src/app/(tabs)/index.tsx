@@ -3,6 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
+import { ScreenGradient } from "@/components/screen-gradient";
 import { SectionHeader } from "@/components/section-header";
 import { TeamBadge } from "@/components/team-badge";
 import { TriggeredPromoCard } from "@/components/triggered-promo-card";
@@ -21,21 +22,32 @@ export default function RewardsScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
+      <ScreenGradient />
       <View className="flex-row items-center gap-2 border-b border-border px-4 py-3">
         <Image
           source={require("@/assets/images/logo-mark.png")}
           style={{ width: 26, height: 24 }}
         />
-        <Text className="text-2xl font-bold text-white">FanBites Rewards</Text>
+        <Text className="font-poster tracking-tight text-2xl text-white">
+          FanBites Rewards
+        </Text>
       </View>
       <ScrollView contentContainerClassName="gap-5 px-4 pb-8 pt-4">
-        <View className="gap-3">
-          <SectionHeader title="Claimable now" />
+        <View className="gap-4">
+          <SectionHeader
+            title={`${selectedTeamIds.length} team${
+              selectedTeamIds.length === 1 ? "" : "s"
+            } followed · ${
+              activeRewards.length === 0
+                ? "none claimable yet"
+                : `${activeRewards.length} claimable now`
+            }`}
+          />
           {activeRewards.length === 0 ? (
             <EmptyState
-              title="Food rewards are coming"
-              message="We'll ping you the moment your teams trigger a deal."
-              image={require("@/assets/images/no-deals.png")}
+              title="No food deals right now"
+              message="We’ll notify you when your teams unlock an offer."
+              image={require("@/assets/images/mascot/mascot-no-results.png")}
             />
           ) : (
             activeRewards.map((t) => (

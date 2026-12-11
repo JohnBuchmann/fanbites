@@ -687,7 +687,7 @@ export const NBA_PROMOS: CatalogPromoRule[] = [
     seasonTypes: ["regular"],
     teamId: "nba_heat",
     restaurant: "Papa Johns",
-    reward: "50% Off Regular Menu-Priced Pizzas",
+    reward: "50% Off Pizza (Regular Menu-Priced Pizza)",
     rewardImage: "pizza",
     triggerDescription: "Miami Heat win any regular-season game",
     triggerType: "win",

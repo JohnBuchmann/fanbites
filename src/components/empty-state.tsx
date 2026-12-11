@@ -8,12 +8,12 @@ interface EmptyStateProps {
 
 export function EmptyState({ title, message, image }: EmptyStateProps) {
   return (
-    <View className="items-center gap-2 rounded-xl border border-dashed border-border px-6 py-10">
+    <View className="items-center gap-2 rounded-xl bg-card/50 px-6 py-10 mt-4">
       {image ? (
         <Image
           source={image}
           className="mb-2"
-          style={[{ width: 224, height: 126, opacity: 0.5 }]}
+          style={[{ width: 180, height: 180 }]}
           resizeMode="contain"
         />
       ) : null}

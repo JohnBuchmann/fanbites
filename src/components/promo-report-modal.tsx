@@ -1,6 +1,11 @@
 import type { ComponentProps } from "react";
-import { KeyboardAvoidingView, Modal, Platform, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+} from "react-native";
 
 import { PromoReportForm } from "@/components/promo-report-form";
 
@@ -14,26 +19,40 @@ export function PromoReportModal({
   ...formProps
 }: PromoReportModalProps) {
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <SafeAreaView className="flex-1 bg-background">
-        <KeyboardAvoidingView
-          className="flex-1"
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+        <Pressable
+          onPress={onClose}
+          className="flex-1 items-center justify-center bg-black/70 px-4 py-12"
         >
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerClassName="p-6"
+          <Pressable
+            className="max-h-full w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card"
+            onPress={(event) => event.stopPropagation()}
+            accessibilityViewIsModal
           >
-            {visible && (
-              <PromoReportForm
-                key={JSON.stringify([formProps.ruleId, formProps.teamId, formProps.triggeredPromoId])}
-                {...formProps}
-                onClose={onClose}
-              />
-            )}
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerClassName="p-5"
+            >
+              {visible && (
+                <PromoReportForm
+                  key={JSON.stringify([formProps.ruleId, formProps.teamId, formProps.triggeredPromoId])}
+                  {...formProps}
+                  onClose={onClose}
+                />
+              )}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

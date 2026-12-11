@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 
 import { Button } from "@/components/button";
+import { colors } from "@/lib/colors";
 import { promoReportReasons, sendPromoReport } from "@/lib/promo-reports";
 import type { PromoReportReason } from "@/lib/types";
 
@@ -98,7 +99,10 @@ export function PromoReportForm({
 
   return (
     <View className="gap-4">
-      <Text accessibilityRole="header" className="text-xl font-bold text-white">
+      <Text
+        accessibilityRole="header"
+        className="font-poster uppercase tracking-tight text-xl text-white"
+      >
         Report a problem
       </Text>
       {sent ? (
@@ -163,8 +167,8 @@ export function PromoReportForm({
             maxLength={1000}
             textAlignVertical="top"
             placeholder="Tell us what needs correcting…"
-            placeholderTextColor="#9CA3AF"
-            className="min-h-28 rounded-xl border border-border p-3 text-base text-white"
+            placeholderTextColor={colors.muted}
+            className="min-h-28 rounded-xl border border-border bg-background p-3 text-base text-white"
           />
           <Text className="text-right text-xs text-muted">
             {notes.length}/1000

@@ -5,7 +5,8 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/button";
-import { CountdownBadge } from "@/components/countdown-badge";
+import { CloseButton } from "@/components/close-button";
+import { ClaimByText } from "@/components/claim-by-text";
 import { IconDetailRow } from "@/components/icon-detail-row";
 import { PromoReportModal } from "@/components/promo-report-modal";
 import { ReportProblemButton } from "@/components/report-problem-button";
@@ -15,6 +16,7 @@ import { usePromoRuleById } from "@/hooks/use-promo-rules";
 import { useTeamById } from "@/hooks/use-teams";
 import { useTriggeredPromoById } from "@/hooks/use-triggered-promos";
 import { claimLabels, claimPromo, hasClaimDestination } from "@/lib/claim";
+import { colors } from "@/lib/colors";
 import { parseRewardText } from "@/lib/parse-reward-text";
 import { useAppStore } from "@/store/app-store";
 
@@ -52,16 +54,17 @@ export default function PromoDetailScreen() {
   const reward = parseRewardText(rule.reward);
 
   return (
-    <SafeAreaView className=" bg-background" edges={["top", "bottom"]}>
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
+      <View className="items-end p-6 pb-0">
+        <CloseButton onPress={handleClose} />
+      </View>
       <ScrollView contentContainerClassName="gap-5 px-6 pb-6 pt-4">
-        <View className="items-end">
-          <Button title="Close" size="sm" onPress={handleClose} />
-        </View>
-
         <TeamHeader team={team} />
-        <View className="items-center">
-          <CountdownBadge claimBy={trigger.claimBy} />
-        </View>
+        {!claimed && (
+          <View className="items-start">
+            <ClaimByText claimBy={trigger.claimBy} oneLiner />
+          </View>
+        )}
 
         <RewardCard
           restaurant={rule.restaurant}
@@ -96,6 +99,7 @@ export default function PromoDetailScreen() {
             label="Fine print"
             value={rule.finePrint}
             muted
+            last
           />
         </View>
 
@@ -105,7 +109,7 @@ export default function PromoDetailScreen() {
               <Ionicons
                 name="checkmark-outline"
                 size={20}
-                color="#34D399"
+                color={colors.success}
                 accessible={false}
               />
               <Text className="text-base font-bold text-success">Claimed</Text>
@@ -114,7 +118,6 @@ export default function PromoDetailScreen() {
         ) : hasClaimDestination(rule) ? (
           <Button
             title={claimLabels[rule.claimMethod ?? "app"]}
-            variant="white"
             onPress={() =>
               claimPromo(trigger, rule, { fallbackToDetail: false })
             }
@@ -122,7 +125,6 @@ export default function PromoDetailScreen() {
         ) : (
           <Button
             title="Mark as claimed"
-            variant="white"
             onPress={() => markClaimed(trigger.id)}
           />
         )}

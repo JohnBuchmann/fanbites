@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/button";
@@ -23,7 +23,7 @@ export default function TeamsScreen() {
       <View className="gap-4 px-4 pb-3 pt-2">
         <View className="flex-row items-start justify-between">
           <View className="gap-1">
-            <Text className="text-2xl font-bold text-white">
+            <Text className="font-poster uppercase text-2xl text-white">
               {hasCompletedOnboarding
                 ? "Manage your teams"
                 : "Choose your local teams"}
@@ -41,9 +41,6 @@ export default function TeamsScreen() {
               </Text>
             )}
           </View>
-          <Pressable onPress={handleClose} hitSlop={12}>
-            <Text className="text-base font-semibold text-muted">Close</Text>
-          </Pressable>
         </View>
         {/* <DisclaimerBanner /> */}
       </View>

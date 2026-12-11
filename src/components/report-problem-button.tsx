@@ -1,6 +1,8 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, type PressableProps } from "react-native";
 
+import { colors } from "@/lib/colors";
+
 type ReportProblemButtonProps = Omit<PressableProps, "children">;
 
 export function ReportProblemButton({
@@ -16,8 +18,8 @@ export function ReportProblemButton({
       className={`min-h-11 flex-row items-center gap-2 ${disabled ? "opacity-50" : ""} ${className ?? ""}`.trim()}
       {...props}
     >
-      <Ionicons name="flag-outline" size={20} color="#FFC120" />
-      <Text className="text-sm font-medium text-primary">Report a problem</Text>
+      <Ionicons name="flag-outline" size={20} color={colors.muted} />
+      <Text className="text-sm font-medium text-white">Report a problem</Text>
     </Pressable>
   );
 }

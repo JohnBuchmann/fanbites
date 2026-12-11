@@ -1,5 +1,7 @@
-import { Text, View, type ViewProps } from "react-native";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { View, type ViewProps } from "react-native";
 
+import { colors } from "@/lib/colors";
 import { getLeague, LeagueId } from "@/lib/data/leagues";
 
 interface LeagueBadgeProps extends ViewProps {
@@ -26,7 +28,11 @@ export function LeagueBadge({
       className={`items-center justify-center border border-border bg-card ${className ?? ""}`}
       {...props}
     >
-      <Text style={{ fontSize: size * 0.58 }}>{metadata.icon}</Text>
+      <MaterialCommunityIcons
+        name={metadata.icon}
+        size={size * 0.58}
+        color={colors.muted}
+      />
     </View>
   );
 }

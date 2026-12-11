@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -11,10 +12,12 @@ import {
   View,
 } from "react-native";
 
+import { SectionHeader } from "@/components/section-header";
 import { TeamCard } from "@/components/team-card/team-card";
 import { useDebounce } from "@/hooks/use-debounce";
 import { usePromoRules } from "@/hooks/use-promo-rules";
 import { useTeams } from "@/hooks/use-teams";
+import { colors } from "@/lib/colors";
 import { CITY_TO_MARKET } from "@/lib/data/city-to-market";
 import { LEAGUES, type LeagueId } from "@/lib/data/leagues";
 import { resolveLocalTeams } from "@/lib/resolve-local-teams";
@@ -243,9 +246,11 @@ export function TeamPicker() {
                 >
                   <View className="flex-row items-center gap-1.5">
                     {id !== "all" && (
-                      <Text className="text-md">
-                        {LEAGUES.find((l) => l.id === id)?.icon}
-                      </Text>
+                      <MaterialCommunityIcons
+                        name={LEAGUES.find((l) => l.id === id)!.icon}
+                        size={16}
+                        color={active ? colors["primary-foreground"] : colors.muted}
+                      />
                     )}
                     <Text
                       className={`text-sm font-semibold ${
@@ -260,9 +265,9 @@ export function TeamPicker() {
             })}
           </View>
 
-          <View className="mt-4 mb-2 flex-row items-center rounded-xl border border-[white]/20 bg-card">
+          <View className="mt-4 mb-2 flex-row items-center rounded-xl border border-border bg-card">
             <View className="h-12 w-12 items-center justify-center">
-              <Ionicons name="search" size={24} color="#A1A1AA" />
+              <Ionicons name="search" size={24} color={colors.muted} />
             </View>
             <TextInput
               accessibilityLabel="Search teams or enter city and state"
@@ -270,7 +275,7 @@ export function TeamPicker() {
               onChangeText={changeQuery}
               maxLength={120}
               placeholder="Search teams or enter city, state"
-              placeholderTextColor="#A1A1AA"
+              placeholderTextColor={colors.muted}
               className="min-w-0 flex-1 py-3 pr-4 text-base text-white"
             />
             {query.length > 0 && (
@@ -280,7 +285,7 @@ export function TeamPicker() {
                 onPress={() => changeQuery("")}
                 className="h-12 w-12 items-center justify-center"
               >
-                <Ionicons name="close" size={20} color="#A1A1AA" />
+                <Ionicons name="close" size={20} color={colors.muted} />
               </Pressable>
             )}
           </View>
@@ -339,9 +344,7 @@ export function TeamPicker() {
       renderSectionHeader={({ section }) =>
         section.title ? (
           <View className="bg-background pb-1 pt-2">
-            <Text className="text-xs font-bold uppercase tracking-widest text-muted">
-              {section.title}
-            </Text>
+            <SectionHeader title={section.title} />
           </View>
         ) : null
       }
@@ -356,7 +359,7 @@ export function TeamPicker() {
         </View>
       )}
       ItemSeparatorComponent={() => (
-        <View className="border-b border-white/15" />
+        <View className="border-b border-border" />
       )}
     />
   );

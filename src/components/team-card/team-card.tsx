@@ -3,6 +3,7 @@ import { Pressable, Switch, Text, View } from "react-native";
 
 import { RestaurantPill } from "@/components/restaurant-pill";
 import { TeamBadge } from "@/components/team-badge";
+import { colors } from "@/lib/colors";
 import type { PromoRule, Team } from "@/lib/types";
 import { TeamDetailsModal } from "./team-details-modal";
 
@@ -35,11 +36,11 @@ export function TeamCard({ team, selected, onToggle, rule }: TeamCardProps) {
             {rule ? (
               <>
                 <RestaurantPill restaurant={rule.restaurant} />
-                <Text className="text-xs text-white" numberOfLines={2}>
+                <Text className="text-sm text-white" numberOfLines={2}>
                   {rule.reward}
                 </Text>
                 <Text className="text-xs text-muted" numberOfLines={2}>
-                  • {rule.triggerDescription}
+                  {rule.triggerDescription}
                 </Text>
               </>
             ) : (
@@ -53,8 +54,9 @@ export function TeamCard({ team, selected, onToggle, rule }: TeamCardProps) {
           disabled={!rule}
           value={selected}
           onValueChange={onToggle}
-          trackColor={{ false: "#2E2E34", true: "#FFC120" }}
-          thumbColor={rule ? "#ffffff" : "#6B7280"}
+          trackColor={{ false: colors.border, true: colors.primary }}
+          thumbColor={rule ? "#ffffff" : colors.muted}
+          ios_backgroundColor={colors.border}
         />
       </View>
 

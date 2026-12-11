@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { PromoReportModal } from "@/components/promo-report-modal";
+import { ScreenGradient } from "@/components/screen-gradient";
 import { SectionHeader } from "@/components/section-header";
 import { TeamCard } from "@/components/team-card/team-card";
 import { usePromoRules } from "@/hooks/use-promo-rules";
@@ -58,8 +59,9 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
+      <ScreenGradient />
       <View className="border-b border-border px-4 py-3">
-        <Text className="text-2xl font-bold text-white">Settings</Text>
+        <Text className="font-poster uppercase text-2xl text-white">Settings</Text>
       </View>
       <ScrollView contentContainerClassName="gap-5 px-4 pb-8 pt-4">
         <SectionHeader title="My teams" />
@@ -67,7 +69,7 @@ export default function SettingsScreen() {
           {selectedTeams.map((team, index) => (
             <View
               key={team.id}
-              className={`py-4 ${index < selectedTeams.length - 1 ? "border-b border-white/15" : ""}`}
+              className={`py-4 ${index < selectedTeams.length - 1 ? "border-b border-border" : ""}`}
             >
               <TeamCard
                 team={team}

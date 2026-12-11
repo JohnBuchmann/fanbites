@@ -7,6 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "fanbites",
     "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B1426",
     "ios": {
       "icon": "./assets/expo.icon",
       "googleServicesFile": "./GoogleService-Info.plist"
@@ -31,9 +32,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#121212",
+          "backgroundColor": "#0B1426",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 150
+          "imageWidth": 180
         }
       ],
       "@react-native-firebase/app",
@@ -46,7 +47,8 @@
             "useFrameworks": "static"
           }
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,

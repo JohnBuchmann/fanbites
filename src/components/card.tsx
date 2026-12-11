@@ -5,6 +5,7 @@ type CardSize = "sm" | "md" | "none";
 interface CardProps extends ViewProps {
   size?: CardSize;
   onPress?: () => void;
+  bordered?: boolean;
 }
 
 const sizeClasses: Record<CardSize, string> = {
@@ -13,9 +14,15 @@ const sizeClasses: Record<CardSize, string> = {
   none: "rounded-2xl",
 };
 
-export function Card({ size = "md", onPress, className, ...props }: CardProps) {
+export function Card({
+  size = "md",
+  onPress,
+  bordered = true,
+  className,
+  ...props
+}: CardProps) {
   const classes =
-    `border border-[white]/20 bg-white/10 ${sizeClasses[size]} ${className ?? ""}`.trim();
+    `${bordered ? "border border-border " : ""}bg-card ${sizeClasses[size]} ${className ?? ""}`.trim();
 
   if (onPress) {
     return <Pressable onPress={onPress} className={classes} {...props} />;

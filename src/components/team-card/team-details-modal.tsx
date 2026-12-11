@@ -1,4 +1,3 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -10,6 +9,7 @@ import {
   View,
 } from "react-native";
 
+import { CloseButton } from "@/components/close-button";
 import { IconDetailRow } from "@/components/icon-detail-row";
 import { PromoReportForm } from "@/components/promo-report-form";
 import { ReportProblemButton } from "@/components/report-problem-button";
@@ -17,7 +17,6 @@ import { RewardCard } from "@/components/reward-card";
 import { TeamHeader } from "@/components/team-header";
 import { parseRewardText } from "@/lib/parse-reward-text";
 import type { PromoRule, Team } from "@/lib/types";
-import { Button } from "../button";
 
 interface TeamDetailsModalProps {
   team: Team;
@@ -59,13 +58,13 @@ export function TeamDetailsModal({
           className="flex-1 items-center justify-center bg-black/70 px-4 py-12"
         >
           <Pressable
-            className="max-h-full w-full max-w-md overflow-hidden rounded-3xl border border-white/40 bg-[#111113]"
+            className="max-h-full w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card"
             onPress={(event) => event.stopPropagation()}
             accessibilityViewIsModal
           >
             <ScrollView
               keyboardShouldPersistTaps="handled"
-              contentContainerClassName="p-5 sm:p-6"
+              contentContainerClassName="p-5"
             >
               {reportVisible ? (
                 <PromoReportForm
@@ -76,14 +75,11 @@ export function TeamDetailsModal({
                 />
               ) : (
                 <>
-                  <Pressable
-                    accessibilityRole="button"
+                  <CloseButton
                     accessibilityLabel="Close details"
                     onPress={closeDetails}
-                    className="min-h-11 min-w-11 items-center justify-center self-end -mr-2 -mt-2"
-                  >
-                    <Ionicons name="close-outline" size={26} color="#929299" />
-                  </Pressable>
+                    className="self-end"
+                  />
                   <View className="mb-4">
                     <TeamHeader team={team} />
                   </View>
@@ -99,6 +95,7 @@ export function TeamDetailsModal({
                       title={rewardTitle}
                       subtitle={rewardSubtitle}
                       imageKey={rule.rewardImage}
+                      bordered={false}
                     />
                   )}
                   <View className="mt-4">
@@ -122,6 +119,7 @@ export function TeamDetailsModal({
                       label="Fine print"
                       value={rule?.finePrint}
                       muted
+                      last
                     />
                   </View>
                   <View className="mt-6 flex-row flex-wrap items-center justify-between gap-3">
@@ -129,7 +127,7 @@ export function TeamDetailsModal({
                       onPress={() => setReportVisible(true)}
                     />
 
-                    <Button title="Close" size="sm" onPress={closeDetails} />
+                    {/* <Button title="Close" size="sm" onPress={closeDetails} /> */}
                   </View>
                 </>
               )}

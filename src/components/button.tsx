@@ -23,13 +23,13 @@ const disabledContainerClasses: Record<ButtonVariant, string> = {
 
 const textClasses: Record<ButtonVariant, string> = {
   primary: "text-primary-foreground",
-  white: "text-black",
+  white: "text-primary-foreground",
   outline: "text-primary",
 };
 
 const disabledTextClasses: Record<ButtonVariant, string> = {
   primary: "text-muted",
-  white: "text-black/60",
+  white: "text-primary-foreground/60",
   outline: "text-muted",
 };
 
